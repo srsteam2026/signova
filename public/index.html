@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electronic Signature System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Zero Gravity Background -->
+        <div id="zero-gravity-container">
+            <div class="geo-shape shape-1" data-speed="2"></div>
+            <div class="geo-shape shape-2" data-speed="-5"></div>
+            <div class="geo-shape shape-3" data-speed="4"></div>
+            <div class="geo-shape shape-4" data-speed="-2"></div>
+            <div class="geo-shape shape-orb" data-speed="1"></div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- Navbar -->
+        <nav class="navbar glass-panel" id="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+            </div>
+
+            <div class="college-nav-title">
+                <img src="img/pce_logo.png" alt="PCE Logo" class="college-logo-small">
+                PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
+                <img src="img/logo.png" alt="College Logo" class="college-logo-small">
+            </div>
+
+            <div class="nav-toggle" id="mobile-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <div class="user-info" id="nav-menu">
+                <span id="user-name">Guest</span>
+                <button id="logout-btn" class="btn btn-secondary hidden">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="hero-section" class="view-section active fade-in">
+            <div class="hero-content">
+                <h1 class="hero-title">Electronic Signature<br>System</h1>
+                <p class="hero-subtitle">Experience the future of paperless workflow.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg btn-glow" onclick="app.scrollToAuth()">Get Started</button>
+                    <button class="btn btn-glass btn-lg" onclick="app.scrollToFeatures()">Learn More</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Auth Pages -->
+        <!-- Hidden initially, shown when scrolling or keeping separate -->
+        <section id="auth-section" class="view-section hidden">
+            <div class="college-header-wrapper">
+                <img src="img/pce_logo.png" alt="PCE Logo" class="college-logo-large">
+                <h1 class="college-main-title">PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)</h1>
+                <img src="img/logo.png" alt="College Logo" class="college-logo-large">
+            </div>
+
+            <div class="auth-container">
+                <div class="auth-box glass-panel">
+                    <h1>Welcome</h1>
+                    <p class="subtitle">Electronic Signature System</p>
+
+                    <!-- Login Form -->
+                    <form id="login-form">
+                        <h3>Welcome Back</h3>
+
+                        <div class="form-group">
+                            <label for="login-role">Select Role</label>
+                            <div class="input-wrapper">
+                                <select id="login-role" class="form-input"
+                                    style="width: 100%; padding: 12px 15px; border: 1px solid #dfe6e9; border-radius: 10px; background: #f9fbfc;">
+                                    <option value="student">Student</option>
+                                    <option value="tutor">Tutor</option>
+                                    <option value="hod">HOD</option>
+                                    <option value="principal">Principal</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-identifier">Email or Register Number</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="login-identifier" name="identifier" required
+                                    placeholder="Ex: REG001">
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="login-dept-group">
+                            <label for="login-dept">Department</label>
+                            <div class="input-wrapper">
+                                <select id="login-dept" name="department" required
+                                    style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                                    <option value="" disabled selected>Select Department</option>
+                                    <option value="Aeronautical Engineering">Aeronautical Engineering</option>
+                                    <option value="Agricultural Engineering">Agricultural Engineering</option>
+                                    <option value="Artificial Intelligence and Data Science">Artificial Intelligence and
+                                        Data Science</option>
+                                    <option value="Biotechnology">Biotechnology</option>
+                                    <option value="Biomedical Engineering">Biomedical Engineering</option>
+                                    <option value="Chemical Engineering">Chemical Engineering</option>
+                                    <option value="Civil Engineering">Civil Engineering</option>
+                                    <option value="Computer Science and Engineering">Computer Science and Engineering
+                                    </option>
+                                    <option value="CSE (Internet of Things)">CSE (Internet of Things)</option>
+                                    <option value="CSE (AI & ML)">CSE (AI & ML)</option>
+                                    <option value="Cybersecurity">Cybersecurity</option>
+                                    <option value="Electronics and Communication Engineering">Electronics and
+                                        Communication Engineering</option>
+                                    <option value="Electrical and Electronics Engineering">Electrical and Electronics
+                                        Engineering</option>
+                                    <option value="Food Technology">Food Technology</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Master of Computer Applications">Master of Computer Applications
+                                    </option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Mechatronics Engineering">Mechatronics Engineering</option>
+                                    <option value="Pharmaceutical Technology">Pharmaceutical Technology</option>
+                                    <option value="Robotics and Automation">Robotics and Automation</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="login-password" name="password" required
+                                    placeholder="••••••••">
+                                <span class="toggle-password" onclick="togglePasswordVisibility('login-password')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="options-row">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="remember-me"> <span>Remember me</span>
+                            </label>
+                            <a href="#" class="forgot-link"
+                                onclick="alert('Please contact the Admin to reset your password.')">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Login <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+
+                        <p class="auth-switch">New Student? <a href="#" id="show-register">Create Account</a></p>
+
+                        <div class="login-help" style="margin-top: 2rem; opacity: 0.7;">
+                            <p><small><strong>Student:</strong> REG001 | <strong>Staff:</strong> TUT001, HOD001, PRI001,
+                                    ADM001</small></p>
+                            <p><small>Common Password: <strong>password123</strong></small></p>
+                        </div>
+                    </form>
+
+                    <!-- Register Form (Hidden by default) -->
+                    <form id="register-form" class="hidden">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="reg-name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Register Number</label>
+                            <input type="text" id="reg-number" name="register_number" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="reg-dept" name="department" required
+                                style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                                <option value="" disabled selected>Select Department</option>
+                                <option value="Aeronautical Engineering">Aeronautical Engineering</option>
+                                <option value="Agricultural Engineering">Agricultural Engineering</option>
+                                <option value="Artificial Intelligence and Data Science">Artificial Intelligence and
+                                    Data Science</option>
+                                <option value="Biotechnology">Biotechnology</option>
+                                <option value="Biomedical Engineering">Biomedical Engineering</option>
+                                <option value="Chemical Engineering">Chemical Engineering</option>
+                                <option value="Civil Engineering">Civil Engineering</option>
+                                <option value="Computer Science and Engineering">Computer Science and Engineering
+                                </option>
+                                <option value="CSE (Internet of Things)">CSE (Internet of Things)</option>
+                                <option value="CSE (AI & ML)">CSE (AI & ML)</option>
+                                <option value="Cybersecurity">Cybersecurity</option>
+                                <option value="Electronics and Communication Engineering">Electronics and Communication
+                                    Engineering</option>
+                                <option value="Electrical and Electronics Engineering">Electrical and Electronics
+                                    Engineering</option>
+                                <option value="Food Technology">Food Technology</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Master of Computer Applications">Master of Computer Applications</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="Mechatronics Engineering">Mechatronics Engineering</option>
+                                <option value="Pharmaceutical Technology">Pharmaceutical Technology</option>
+                                <option value="Robotics and Automation">Robotics and Automation</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" id="reg-dob" name="dob" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="reg-email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="reg-password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Register</button>
+                        <p class="auth-switch">Already have an account? <a href="#" id="show-login">Login</a></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. STUDENT DASHBOARD -->
+        <section id="dashboard-student" class="view-section hidden fade-in">
+            <div class="dashboard-container">
+                <div class="dashboard-header glass-panel">
+                    <div class="user-profile">
+                        <h2 class="student-name-display">Student Name</h2>
+                        <div style="display:flex; gap:10px; margin-top:5px;">
+                            <span class="student-reg-display badge">REG001</span>
+                            <span class="student-dept-display badge"
+                                style="background:rgba(16, 185, 129, 0.1); color:#10b981;">Dept</span>
+                        </div>
+                    </div>
+                    <button class="logout-btn" onclick="app.logout()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        Logout
+                    </button>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="stats-row">
+                    <div class="stat-card glass-panel">
+                        <h3>Total</h3>
+                        <p id="std-stat-total">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Pending</h3>
+                        <p id="std-stat-pending">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Approved</h3>
+                        <p id="std-stat-approved">-</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel profile-card" id="student-profile">
+                    <div class="profile-header">
+                        <div class="profile-avatar"><i class="fas fa-user-graduate"></i></div>
+                        <div class="profile-info">
+                            <h2 class="student-name-display">Loading...</h2>
+                            <p class="student-reg-display subtitle">REG0000</p>
+                            <span class="badge student-dept-display">Department</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <!-- Apply Section -->
+                    <div class="glass-panel">
+                        <h3>Apply for Letter</h3>
+                        <form id="request-form">
+                            <div class="form-group">
+                                <label>Letter Type</label>
+                                <select id="req-type" required>
+                                    <option value="Leave Letter">Leave Letter</option>
+                                    <option value="On Duty (OD) Letter">On Duty (OD) Letter</option>
+                                    <option value="Bonafide Certificate Letter">Bonafide Certificate Letter</option>
+                                    <option value="Hostel Outpass Letter">Hostel Outpass Letter</option>
+                                    <option value="Hostel Vacating Letter">Hostel Vacating Letter</option>
+                                    <option value="ID Card Request Letter">ID Card Request Letter</option>
+                                    <option value="Fees Permission Letter">Fees Permission Letter</option>
+                                    <option value="Certificate Request Letter">Certificate Request Letter
+                                        (TC/Conduct/Course)</option>
+                                    <option value="Exam Related Letter">Exam Related Letter</option>
+                                    <option value="Scholarship Letter">Scholarship Letter</option>
+                                    <option value="Attendance Condonation Letter">Attendance Condonation Letter</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <input type="text" id="req-subject" placeholder="Enter subject..." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Reason</label>
+                                <textarea id="req-reason" rows="2" required></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>From</label>
+                                    <input type="date" id="req-from" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>To</label>
+                                    <input type="date" id="req-to" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Request</button>
+                        </form>
+                    </div>
+
+                    <!-- My Requests -->
+                    <div class="glass-panel">
+                        <h3>My Requests</h3>
+                        <div class="request-list" id="student-request-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TUTOR DASHBOARD -->
+        <section id="dashboard-tutor" class="view-section hidden fade-in">
+            <div class="dashboard-container">
+                <div class="glass-panel profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <div class="profile-info">
+                            <h2 id="staff-name-tutor">Staff User</h2>
+                            <span id="tutor-dept-display" class="badge">Department</span>
+                        </div>
+                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card glass-panel">
+                        <h3>Total Requests</h3>
+                        <p id="tut-stat-total">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Pending Action</h3>
+                        <p id="tut-stat-pending">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Approved</h3>
+                        <p id="tut-stat-approved">-</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <h3>Pending Requests</h3>
+                    <div class="request-list" id="tutor-request-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HOD DASHBOARD -->
+        <section id="dashboard-hod" class="view-section hidden fade-in">
+            <div class="dashboard-container">
+                <div class="glass-panel profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar"><i class="fas fa-user-shield"></i></div>
+                        <div class="profile-info">
+                            <h2 id="staff-name-hod">HOD User</h2>
+                            <span id="hod-dept-display" class="badge">Department Head</span>
+                        </div>
+                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card glass-panel">
+                        <h3>Waiting for Review</h3>
+                        <p id="hod-stat-waiting">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Approved</h3>
+                        <p id="hod-stat-approved">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Rejected</h3>
+                        <p id="hod-stat-rejected">-</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <h3>Tutor Approved Requests</h3>
+                    <div class="request-list" id="hod-request-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. PRINCIPAL DASHBOARD -->
+        <section id="dashboard-principal" class="view-section hidden fade-in">
+            <div class="dashboard-container">
+                <div class="glass-panel profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar"><i class="fas fa-user-tie"></i></div>
+                        <div class="profile-info">
+                            <h2 id="staff-name-principal">Dr. Principal</h2>
+                            <span class="badge">College Principal</span>
+                        </div>
+                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card glass-panel">
+                        <h3>Waiting for Review</h3>
+                        <p id="pri-stat-waiting">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Approved</h3>
+                        <p id="pri-stat-approved">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Rejected</h3>
+                        <p id="pri-stat-rejected">-</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <h3>HOD Approved Requests</h3>
+                    <div class="request-list" id="principal-request-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ADMIN DASHBOARD -->
+        <section id="dashboard-admin" class="view-section hidden fade-in">
+            <div class="dashboard-container">
+                <div class="glass-panel profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar"><i class="fas fa-user-cog"></i></div>
+                        <div class="profile-info">
+                            <h2 id="staff-name-admin">System Admin</h2>
+                            <span class="badge">Super Administrator</span>
+                        </div>
+                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card glass-panel">
+                        <h3>Waiting for Review</h3>
+                        <p id="adm-stat-waiting">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Approved</h3>
+                        <p id="adm-stat-approved">-</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <h3>Rejected</h3>
+                        <p id="adm-stat-rejected">-</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <h3>Final Approval Requests</h3>
+                    <div class="request-list" id="admin-request-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View Letter Modal -->
+        <div id="letter-modal" class="modal hidden">
+            <div class="modal-content glass-panel" style="max-width: 900px;">
+                <div class="modal-header">
+                    <h3>View Signature Letter</h3>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="app.printLetter()">
+                            <i class="fas fa-print"></i> Print / Save PDF
+                        </button>
+                        <button class="btn-close" id="close-letter-modal">&times;</button>
+                    </div>
+                </div>
+                <div id="letter-text" class="letter-preview"></div>
+            </div>
+        </div>
+
+        <!-- Staff Action Modal (Shared) -->
+        <div id="staff-action-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <span class="close-modal" id="close-staff-modal">&times;</span>
+                <h3>Request Details</h3>
+                <div id="staff-modal-content">
+                    <!-- Dynamic Content -->
+                </div>
+                <div class="req-actions-area" style="margin-top: 1.5rem;">
+                    <label><strong>Remarks / Comment:</strong></label>
+                    <textarea id="staff-comment-box" class="comment-box" rows="3"
+                        placeholder="Enter remarks..."></textarea>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button id="btn-modal-approve" class="btn btn-primary" style="flex:1;">Approve</button>
+                        <button id="btn-modal-reject" class="btn btn-secondary"
+                            style="flex:1; border-color: var(--error); color: var(--error);">Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/debug.js"></script>
+    <script src="js/app.js?v=3"></script>
+</body>
+
+</html>

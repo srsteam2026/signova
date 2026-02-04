@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>College Signature System - Launcher</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 100px;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            display: inline-block;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #2563eb;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .note {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+
+        code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>College Signature System</h1>
+        <p>Ready to start the application?</p>
+        <a href="http://localhost:3000" class="btn">Open Application</a>
+        <p class="note">
+            <strong>Important:</strong> Make sure the server is running.<br>
+            Run <code>npm start</code> in your terminal before clicking the button.
+        </p>
+    </div>
+    <script>
+        // Optional: Redirect automatically if server is likely up
+        fetch('http://localhost:3000/api/auth/me').then(() => {
+            window.location.href = "http://localhost:3000";
+        }).catch(() => { });
+    </script>
+</body>
+
+</html>

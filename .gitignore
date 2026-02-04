@@ -1,0 +1,9 @@
+node_modules/
+database.db
+serviceAccountKey.json
+uploads/
+signatures/
+data/
+.env
+*.log
+.DS_Store

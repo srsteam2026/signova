@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Login Test</title>
+</head>
+
+<body>
+    <h1>Login Test Page</h1>
+    <button onclick="testLogin()">Test Login</button>
+    <div id="result"></div>
+
+    <script>
+        async function testLogin() {
+            const result = document.getElementById('result');
+            result.innerHTML = 'Testing...';
+
+            try {
+                console.log('[TEST] Starting login test...');
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        identifier: 'REG001',
+                        password: 'password123'
+                    })
+                });
+
+                console.log('[TEST] Response status:', res.status);
+                const data = await res.json();
+                console.log('[TEST] Response data:', data);
+
+                if (res.ok) {
+                    result.innerHTML = '<pre style="color: green">' + JSON.stringify(data, null, 2) + '</pre>';
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    result.innerHTML += '<br><a href="/">Go to Main App</a>';
+                } else {
+                    result.innerHTML = '<pre style="color: red">Error: ' + JSON.stringify(data, null, 2) + '</pre>';
+                }
+            } catch (err) {
+                console.error('[TEST] Error:', err);
+                result.innerHTML = '<pre style="color: red">Exception: ' + err.message + '</pre>';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - College Signature System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body onload="initDashboard()">
+    <div class="header">
+        <h1>College Signature System</h1>
+        <div>
+            <span id="user-info">Logged in as: <strong id="user-name">User</strong> (<span
+                    id="user-role">Role</span>)</span>
+            <button onclick="logout()" class="btn-logout" style="margin-left: 15px;">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Student Section -->
+        <div id="student-section" style="display: none;">
+            <div class="dashboard-content upload-section">
+                <h3>Submit New Request</h3>
+                <form onsubmit="submitRequest(event)">
+                    <div class="form-group" style="max-width: 400px; margin: 0 auto;">
+                        <label for="request_type">Request Type</label>
+                        <select name="request_type" id="request_type" required>
+                            <option value="Bonafide">Bonafide Certificate</option>
+                            <option value="OD">On-Duty Form</option>
+                            <option value="Internship">Internship Approval</option>
+                            <option value="Project">Project Approval</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="max-width: 400px; margin: 15px auto;">
+                        <label for="pdf">Upload PDF</label>
+                        <input type="file" name="pdf" id="pdf" accept="application/pdf" required>
+                    </div>
+                    <button type="submit" style="max-width: 200px;">Submit Request</button>
+                </form>
+            </div>
+
+            <div class="dashboard-content">
+                <h3>My Requests</h3>
+                <table id="student-requests-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Staff Section -->
+        <div id="staff-section" style="display: none;">
+            <div class="dashboard-content">
+                <h3>Pending Requests</h3>
+                <table id="staff-requests-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Type</th>
+                            <th>Document</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
