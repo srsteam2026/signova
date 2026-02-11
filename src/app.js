@@ -15,8 +15,8 @@ app.use((req, res, next) => {
 // Configure CORS for cross-origin session support (e.g. port 5500 to 3000)
 app.use(cors({
     origin: (origin, callback) => {
-        // Allow local origins
-        if (!origin || origin.includes('127.0.0.1') || origin.includes('localhost')) {
+        // Allow local origins and network IPs
+        if (!origin || origin.includes('127.0.0.1') || origin.includes('localhost') || origin.includes('192.168.')) {
             callback(null, true);
         } else {
             callback(new Error('Not allowed by CORS'));

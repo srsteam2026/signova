@@ -26,7 +26,7 @@ db.serialize(() => {
         dob TEXT,
         email TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL,
-        role TEXT NOT NULL CHECK(role IN ('student', 'tutor', 'hod', 'principal', 'admin'))
+        role TEXT NOT NULL CHECK(role IN ('student', 'tutor', 'hod', 'principal', 'admin', 'coe', 'warden'))
     )`, (err) => {
         if (err) {
             console.error("Error creating users table:", err.message);
@@ -47,10 +47,14 @@ db.serialize(() => {
         hod_status TEXT DEFAULT 'Pending',
         principal_status TEXT DEFAULT 'Pending',
         admin_status TEXT DEFAULT 'Pending',
+        coe_status TEXT DEFAULT 'Pending',
+        warden_status TEXT DEFAULT 'Pending',
         tutor_comment TEXT,
         hod_comment TEXT,
         principal_comment TEXT,
         admin_comment TEXT,
+        coe_comment TEXT,
+        warden_comment TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
     )`, (err) => {
@@ -60,8 +64,28 @@ db.serialize(() => {
             console.log("Requests table ready.");
             // Manual migration check for existing tables
             db.all("PRAGMA table_info(requests)", (err, rows) => {
-                if (!err && rows && !rows.some(r => r.name === 'subject')) {
-                    db.run("ALTER TABLE requests ADD COLUMN subject TEXT");
+                if (!err && rows) {
+                    if (!rows.some(r => r.name === 'subject')) {
+                        db.run("ALTER TABLE requests ADD COLUMN subject TEXT");
+                    }
+                    if (!rows.some(r => r.name === 'team_members')) {
+                        db.run("ALTER TABLE requests ADD COLUMN team_members TEXT");
+                    }
+                    if (!rows.some(r => r.name === 'proof_url')) {
+                        db.run("ALTER TABLE requests ADD COLUMN proof_url TEXT");
+                    }
+                    if (!rows.some(r => r.name === 'coe_status')) {
+                        db.run("ALTER TABLE requests ADD COLUMN coe_status TEXT DEFAULT 'Pending'");
+                    }
+                    if (!rows.some(r => r.name === 'coe_comment')) {
+                        db.run("ALTER TABLE requests ADD COLUMN coe_comment TEXT");
+                    }
+                    if (!rows.some(r => r.name === 'warden_status')) {
+                        db.run("ALTER TABLE requests ADD COLUMN warden_status TEXT DEFAULT 'Pending'");
+                    }
+                    if (!rows.some(r => r.name === 'warden_comment')) {
+                        db.run("ALTER TABLE requests ADD COLUMN warden_comment TEXT");
+                    }
                 }
             });
         }

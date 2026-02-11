@@ -1,0 +1,25 @@
+Anaconda3-2025.12-1-Windows-x86_64.exe
+Antigravity.exe
+Blue Simple Geometric Project Presentation (1).pptx
+cmake-4.2.0-rc2-windows-x86_64.msi
+college-signature-firebase-adminsdk-fbsvc-e6a60e48cc.json
+Downloads - Shortcut.lnk
+FaceMaskDetection-main.zip
+face_and_emotion_detection-master.zip
+face_recognition_models-0.3.0
+face_recognition_models-0.3.0.tar.gz
+Firefox Installer.exe
+Form6_preview.pdf
+github-recovery-codes.txt
+imdb_top_1000.csv
+India_Tech_Hackathon (1).pdf
+India_Tech_Hackathon (1).pptx
+India_Tech_Hackathon (2).pdf
+India_Tech_Hackathon.pdf
+JEE_Syllabus.pdf
+python-3.11.9-amd64.exe
+SathiyapriyaL_ED_ass1.docx
+Screenshot_2026-02-02_210900-removebg-preview.png
+Screenshot_2026-02-03_144618-removebg-preview.png
+WhatsApp Image 2026-02-06 at 11.22.57 PM.jpeg
+win_arm64-wheels-main.zip

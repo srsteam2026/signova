@@ -10,6 +10,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -29,514 +31,1266 @@
         <div id="toast" class="toast hidden"></div>
 
         <!-- Navbar -->
-        <nav class="navbar glass-panel" id="navbar">
-            <div class="nav-brand">
-                <div class="logo"></div>
-            </div>
-
-            <div class="college-nav-title">
-                <img src="img/pce_logo.png" alt="PCE Logo" class="college-logo-small">
-                PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
-                <img src="img/logo.png" alt="College Logo" class="college-logo-small">
-            </div>
-
-            <div class="nav-toggle" id="mobile-menu-btn">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-
-            <div class="user-info" id="nav-menu">
-                <span id="user-name">Guest</span>
-                <button id="logout-btn" class="btn btn-secondary hidden">Logout</button>
-            </div>
-        </nav>
-
-        <!-- Hero Section -->
-        <section id="hero-section" class="view-section active fade-in">
-            <div class="hero-content">
-                <h1 class="hero-title">Electronic Signature<br>System</h1>
-                <p class="hero-subtitle">Experience the future of paperless workflow.</p>
-                <div class="hero-actions">
-                    <button class="btn btn-primary btn-lg btn-glow" onclick="app.scrollToAuth()">Get Started</button>
-                    <button class="btn btn-glass btn-lg" onclick="app.scrollToFeatures()">Learn More</button>
+        <!-- Sidebar Navigation (Initially Hidden, shown on dashboard) -->
+        <aside id="sidebar" class="sidebar hidden">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="img/pce_logo_v4.png" alt="PCE Logo">
+                </div>
+                <div class="sidebar-title">
+                    <span>PAAVAI</span>
+                    <small>ENGINEERING COLLEGE</small>
                 </div>
             </div>
-        </section>
 
-        <!-- Auth Pages -->
-        <!-- Hidden initially, shown when scrolling or keeping separate -->
-        <section id="auth-section" class="view-section hidden">
-            <div class="college-header-wrapper">
-                <img src="img/pce_logo.png" alt="PCE Logo" class="college-logo-large">
-                <h1 class="college-main-title">PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)</h1>
-                <img src="img/logo.png" alt="College Logo" class="college-logo-large">
+            <nav class="sidebar-nav">
+                <a href="#" id="nav-dashboard" class="nav-item active" onclick="app.navDashboard(event)">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" id="nav-requests" class="nav-item" onclick="app.navRequests(event)">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Requests</span>
+                </a>
+                <a href="#" id="nav-history" class="nav-item" onclick="app.navHistory(event)">
+                    <i class="fas fa-history"></i>
+                    <span>History</span>
+                </a>
+                <!-- Future features -->
+                <a href="#" id="nav-profile" class="nav-item" onclick="app.navProfile(event)">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-mini-profile">
+                    <div class="avatar-circle">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <span id="sidebar-user-name">User</span>
+                        <small id="sidebar-user-role">Role</small>
+                    </div>
+                </div>
+                <button id="logout-btn-sidebar" class="logout-btn-icon" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
             </div>
+        </aside>
 
-            <div class="auth-container">
-                <div class="auth-box glass-panel">
-                    <h1>Welcome</h1>
-                    <p class="subtitle">Electronic Signature System</p>
+        <!-- Main Content Wrapper -->
+        <main id="main-content" class="main-content">
 
-                    <!-- Login Form -->
-                    <form id="login-form">
-                        <h3>Welcome Back</h3>
+            <!-- Navbar (Modified for Mobile/Top actions) -->
+            <nav class="navbar glass-panel" id="navbar">
+                <div class="nav-brand-mobile">
+                    <img src="img/pce_logo_v4.png" alt="Paavai Logo" class="college-logo-small">
+                    <span class="brand-text-mobile">PCE</span>
+                </div>
 
-                        <div class="form-group">
-                            <label for="login-role">Select Role</label>
-                            <div class="input-wrapper">
-                                <select id="login-role" class="form-input"
-                                    style="width: 100%; padding: 12px 15px; border: 1px solid #dfe6e9; border-radius: 10px; background: #f9fbfc;">
-                                    <option value="student">Student</option>
-                                    <option value="tutor">Tutor</option>
-                                    <option value="hod">HOD</option>
-                                    <option value="principal">Principal</option>
-                                    <option value="admin">Admin</option>
-                                </select>
+                <div class="nav-toggle" id="mobile-menu-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div class="top-nav-actions">
+                    <span id="user-name" class="hidden-mobile">Guest</span>
+                    <!-- Logout is now in sidebar for desktop, but keep here for mobile if needed -->
+                </div>
+            </nav>
+
+            <!-- Hero Section -->
+            <section id="hero-section" class="view-section active fade-in">
+                <div class="hero-content">
+                    <h1 class="hero-title">Electronic Signature<br>System</h1>
+                    <p class="hero-subtitle">Experience the future of paperless workflow.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-lg btn-glow" onclick="app.scrollToAuth()">Get
+                            Started</button>
+                        <button class="btn btn-glass btn-lg" onclick="app.scrollToFeatures()">Learn More</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Auth Pages -->
+            <!-- Hidden initially, shown when scrolling or keeping separate -->
+            <section id="auth-section" class="view-section hidden">
+                <div class="college-header-wrapper scroll-reveal">
+                    <img src="img/pce_logo_v4.png" alt="Paavai Logo" class="college-logo-large zoom-on-hover">
+                    <h1 class="college-main-title">
+                        PAAVAI ENGINEERING COLLEGE <br> <span
+                            style="font-size: 1.5rem; font-weight: 500; display: block; margin-top: 0.5rem;">(AUTONOMOUS)</span>
+                    </h1>
+                </div>
+
+                <div class="auth-container side-by-side">
+                    <div class="auth-illustration-box glass-panel floating-element">
+                        <img src="img/login_illustration_final.jpg" alt="Digital Signature Illustration"
+                            id="main-auth-illustration">
+                        <div class="illustration-glow"></div>
+                    </div>
+
+                    <div class="auth-box glass-panel">
+                        <div class="auth-box-glow"></div>
+                        <!-- Login Form -->
+                        <form id="login-form">
+
+                            <div class="form-group">
+                                <label for="login-role">Select Role</label>
+                                <div class="input-wrapper">
+                                    <select id="login-role" class="form-input"
+                                        style="width: 100%; padding: 12px 15px; border: 1px solid #dfe6e9; border-radius: 10px; background: #f9fbfc;">
+                                        <option value="student">Student</option>
+                                        <option value="tutor">Tutor</option>
+                                        <option value="hod">HOD</option>
+                                        <option value="principal">Principal</option>
+                                        <option value="admin">Admin</option>
+                                        <option value="coe">COE (Controller of Examinations)</option>
+                                        <option value="warden">Hostel Warden</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="login-identifier">Email or Register Number</label>
+                                <div class="input-wrapper">
+                                    <input type="text" id="login-identifier" name="identifier" required
+                                        placeholder="Ex: REG001">
+                                </div>
+                            </div>
+
+                            <div class="form-group" id="login-dept-group">
+                                <label for="login-dept">Department</label>
+                                <div class="input-wrapper">
+                                    <select id="login-dept" name="department" required
+                                        style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                                        <option value="" disabled selected>Select Department</option>
+                                        <option value="Aeronautical Engineering">Aeronautical Engineering</option>
+                                        <option value="Agricultural Engineering">Agricultural Engineering</option>
+                                        <option value="Artificial Intelligence and Data Science">Artificial Intelligence
+                                            and
+                                            Data Science</option>
+                                        <option value="Biotechnology">Biotechnology</option>
+                                        <option value="Biomedical Engineering">Biomedical Engineering</option>
+                                        <option value="Chemical Engineering">Chemical Engineering</option>
+                                        <option value="Civil Engineering">Civil Engineering</option>
+                                        <option value="Computer Science and Engineering">Computer Science and
+                                            Engineering
+                                        </option>
+                                        <option value="CSE (Internet of Things)">CSE (Internet of Things)</option>
+                                        <option value="CSE (AI & ML)">CSE (AI & ML)</option>
+                                        <option value="Cybersecurity">Cybersecurity</option>
+                                        <option value="Electronics and Communication Engineering">Electronics and
+                                            Communication Engineering</option>
+                                        <option value="Electrical and Electronics Engineering">Electrical and
+                                            Electronics
+                                            Engineering</option>
+                                        <option value="Food Technology">Food Technology</option>
+                                        <option value="Information Technology">Information Technology</option>
+                                        <option value="Master of Computer Applications">Master of Computer Applications
+                                        </option>
+                                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                        <option value="Mechatronics Engineering">Mechatronics Engineering</option>
+                                        <option value="Pharmaceutical Technology">Pharmaceutical Technology</option>
+                                        <option value="Robotics and Automation">Robotics and Automation</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="login-password">Password</label>
+                                <div class="input-wrapper">
+                                    <input type="password" id="login-password" name="password" required
+                                        placeholder="••••••••">
+                                    <span class="toggle-password" onclick="togglePasswordVisibility('login-password')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="options-row">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="remember-me"> <span>Remember me</span>
+                                </label>
+                                <a href="#" class="forgot-link"
+                                    onclick="alert('Please contact the Admin to reset your password.')">Forgot
+                                    Password?</a>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                Login <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+
+
+                            <div class="login-help" style="margin-top: 2rem; opacity: 0.7;">
+                                <p><small><strong>Student:</strong> REG001 | <strong>Staff:</strong> TUT001, HOD001,
+                                        PRI001, ADM001, COE001</small></p>
+                                <p><small>Common Password: <strong>password123</strong></small></p>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. STUDENT DASHBOARD -->
+            <section id="dashboard-student" class="view-section hidden fade-in">
+                <div class="dashboard-container">
+                    <div id="std-section-header" class="dashboard-header glass-panel">
+                        <div class="user-profile" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%;">
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-user" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Student Name</span>
+                                    <span class="student-name-display" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-id-card" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Register Number</span>
+                                    <span class="student-reg-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-graduation-cap" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Year / Semester</span>
+                                    <span class="student-year-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-building" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Department</span>
+                                    <span class="student-dept-display" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                                </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="form-group">
-                            <label for="login-identifier">Email or Register Number</label>
-                            <div class="input-wrapper">
-                                <input type="text" id="login-identifier" name="identifier" required
-                                    placeholder="Ex: REG001">
+                    <div id="std-section-stats" class="stats-row">
+                        <div class="stat-card glass-panel stagger-1">
+                            <h3>Total Requests</h3>
+                            <p id="std-stat-total">-</p>
+                        </div>
+                        <div class="stat-card glass-panel stagger-2">
+                            <h3>Pending</h3>
+                            <p id="std-stat-pending">-</p>
+                        </div>
+                        <div class="stat-card glass-panel stagger-3">
+                            <h3>Approved</h3>
+                            <p id="std-stat-approved">-</p>
+                        </div>
+                        <div class="stat-card glass-panel stagger-4">
+                            <h3>Rejected</h3>
+                            <p id="std-stat-rejected">-</p>
+                        </div>
+                    </div>
+
+
+
+                    <!-- NO WRAPPER GRID HERE. Let sections handle their own layout. -->
+
+                    <!-- Active Requests Section -->
+                    <div id="std-section-active" class="glass-panel scroll-reveal" style="margin-bottom: 2rem;">
+                        <h3>Active Requests</h3>
+                        <div class="request-list" id="student-active-list"></div>
+                    </div>
+
+                    <!-- Request History -->
+                    <div id="std-section-history" class="glass-panel scroll-reveal"
+                        style="overflow-x: auto; margin-top: 1.5rem;">
+                        <h3>Request History</h3>
+                        <table class="staff-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Request Type</th>
+                                    <th>Date</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>View Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-history-list">
+                                <!-- History will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Student Profile Section -->
+                    <div id="std-section-profile" class="glass-panel scroll-reveal hidden" style="margin-top: 1.5rem;">
+                        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-user-circle" style="color: var(--primary); margin-right: 10px;"></i> Student Profile</h3>
+                        <div class="profile-details" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-user"></i> Full Name</label>
+                                <span id="profile-name" style="font-size: 1.1rem; font-weight: 600;">--</span>
+                            </div>
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-id-card"></i> Register Number</label>
+                                <span id="profile-reg-number" style="font-size: 1.1rem; font-weight: 600;">--</span>
+                            </div>
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-building"></i> Department</label>
+                                <span id="profile-department" style="font-size: 1.1rem; font-weight: 600;">--</span>
+                            </div>
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-envelope"></i> Email</label>
+                                <span id="profile-email" style="font-size: 1.1rem; font-weight: 600;">--</span>
+                            </div>
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-graduation-cap"></i> Year / Semester</label>
+                                <span id="profile-year" style="font-size: 1.1rem; font-weight: 600;">--</span>
+                            </div>
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-phone"></i> Phone Number</label>
+                                <span id="profile-phone" style="font-size: 1.1rem; font-weight: 600;">--</span>
+                            </div>
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-list-ol"></i> Roll Number</label>
+                                <span id="profile-roll-number" style="font-size: 1.1rem; font-weight: 600;">--</span>
+                            </div>
+                            <div class="profile-item" style="display: flex; flex-direction: column; gap: 0.3rem; grid-column: span 2;">
+                                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-map-marker-alt"></i> Address</label>
+                                <span id="profile-address" style="font-size: 1.1rem; font-weight: 600;">--</span>
                             </div>
                         </div>
-
-                        <div class="form-group" id="login-dept-group">
-                            <label for="login-dept">Department</label>
-                            <div class="input-wrapper">
-                                <select id="login-dept" name="department" required
-                                    style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
-                                    <option value="" disabled selected>Select Department</option>
-                                    <option value="Aeronautical Engineering">Aeronautical Engineering</option>
-                                    <option value="Agricultural Engineering">Agricultural Engineering</option>
-                                    <option value="Artificial Intelligence and Data Science">Artificial Intelligence and
-                                        Data Science</option>
-                                    <option value="Biotechnology">Biotechnology</option>
-                                    <option value="Biomedical Engineering">Biomedical Engineering</option>
-                                    <option value="Chemical Engineering">Chemical Engineering</option>
-                                    <option value="Civil Engineering">Civil Engineering</option>
-                                    <option value="Computer Science and Engineering">Computer Science and Engineering
-                                    </option>
-                                    <option value="CSE (Internet of Things)">CSE (Internet of Things)</option>
-                                    <option value="CSE (AI & ML)">CSE (AI & ML)</option>
-                                    <option value="Cybersecurity">Cybersecurity</option>
-                                    <option value="Electronics and Communication Engineering">Electronics and
-                                        Communication Engineering</option>
-                                    <option value="Electrical and Electronics Engineering">Electrical and Electronics
-                                        Engineering</option>
-                                    <option value="Food Technology">Food Technology</option>
-                                    <option value="Information Technology">Information Technology</option>
-                                    <option value="Master of Computer Applications">Master of Computer Applications
-                                    </option>
-                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
-                                    <option value="Mechatronics Engineering">Mechatronics Engineering</option>
-                                    <option value="Pharmaceutical Technology">Pharmaceutical Technology</option>
-                                    <option value="Robotics and Automation">Robotics and Automation</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="login-password">Password</label>
-                            <div class="input-wrapper">
-                                <input type="password" id="login-password" name="password" required
-                                    placeholder="••••••••">
-                                <span class="toggle-password" onclick="togglePasswordVisibility('login-password')">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                        <circle cx="12" cy="12" r="3"></circle>
-                                    </svg>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="options-row">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="remember-me"> <span>Remember me</span>
-                            </label>
-                            <a href="#" class="forgot-link"
-                                onclick="alert('Please contact the Admin to reset your password.')">Forgot Password?</a>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-block">
-                            Login <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
-                        </button>
-
-                        <p class="auth-switch">New Student? <a href="#" id="show-register">Create Account</a></p>
-
-                        <div class="login-help" style="margin-top: 2rem; opacity: 0.7;">
-                            <p><small><strong>Student:</strong> REG001 | <strong>Staff:</strong> TUT001, HOD001, PRI001,
-                                    ADM001</small></p>
-                            <p><small>Common Password: <strong>password123</strong></small></p>
-                        </div>
-                    </form>
-
-                    <!-- Register Form (Hidden by default) -->
-                    <form id="register-form" class="hidden">
-                        <div class="form-group">
-                            <label>Full Name</label>
-                            <input type="text" id="reg-name" name="name" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Register Number</label>
-                            <input type="text" id="reg-number" name="register_number" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Department</label>
-                            <select id="reg-dept" name="department" required
-                                style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
-                                <option value="" disabled selected>Select Department</option>
-                                <option value="Aeronautical Engineering">Aeronautical Engineering</option>
-                                <option value="Agricultural Engineering">Agricultural Engineering</option>
-                                <option value="Artificial Intelligence and Data Science">Artificial Intelligence and
-                                    Data Science</option>
-                                <option value="Biotechnology">Biotechnology</option>
-                                <option value="Biomedical Engineering">Biomedical Engineering</option>
-                                <option value="Chemical Engineering">Chemical Engineering</option>
-                                <option value="Civil Engineering">Civil Engineering</option>
-                                <option value="Computer Science and Engineering">Computer Science and Engineering
-                                </option>
-                                <option value="CSE (Internet of Things)">CSE (Internet of Things)</option>
-                                <option value="CSE (AI & ML)">CSE (AI & ML)</option>
-                                <option value="Cybersecurity">Cybersecurity</option>
-                                <option value="Electronics and Communication Engineering">Electronics and Communication
-                                    Engineering</option>
-                                <option value="Electrical and Electronics Engineering">Electrical and Electronics
-                                    Engineering</option>
-                                <option value="Food Technology">Food Technology</option>
-                                <option value="Information Technology">Information Technology</option>
-                                <option value="Master of Computer Applications">Master of Computer Applications</option>
-                                <option value="Mechanical Engineering">Mechanical Engineering</option>
-                                <option value="Mechatronics Engineering">Mechatronics Engineering</option>
-                                <option value="Pharmaceutical Technology">Pharmaceutical Technology</option>
-                                <option value="Robotics and Automation">Robotics and Automation</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Date of Birth</label>
-                            <input type="date" id="reg-dob" name="dob" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Email</label>
-                            <input type="email" id="reg-email" name="email" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Password</label>
-                            <input type="password" id="reg-password" name="password" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-block">Register</button>
-                        <p class="auth-switch">Already have an account? <a href="#" id="show-login">Login</a></p>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- 1. STUDENT DASHBOARD -->
-        <section id="dashboard-student" class="view-section hidden fade-in">
-            <div class="dashboard-container">
-                <div class="dashboard-header glass-panel">
-                    <div class="user-profile">
-                        <h2 class="student-name-display">Student Name</h2>
-                        <div style="display:flex; gap:10px; margin-top:5px;">
-                            <span class="student-reg-display badge">REG001</span>
-                            <span class="student-dept-display badge"
-                                style="background:rgba(16, 185, 129, 0.1); color:#10b981;">Dept</span>
-                        </div>
                     </div>
-                    <button class="logout-btn" onclick="app.logout()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                            <polyline points="16 17 21 12 16 7"></polyline>
-                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
-                        Logout
-                    </button>
-                </div>
 
-                <!-- Stats Row -->
-                <div class="stats-row">
-                    <div class="stat-card glass-panel">
-                        <h3>Total</h3>
-                        <p id="std-stat-total">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Pending</h3>
-                        <p id="std-stat-pending">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Approved</h3>
-                        <p id="std-stat-approved">-</p>
-                    </div>
-                </div>
-
-                <div class="glass-panel profile-card" id="student-profile">
-                    <div class="profile-header">
-                        <div class="profile-avatar"><i class="fas fa-user-graduate"></i></div>
-                        <div class="profile-info">
-                            <h2 class="student-name-display">Loading...</h2>
-                            <p class="student-reg-display subtitle">REG0000</p>
-                            <span class="badge student-dept-display">Department</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="stats-grid">
-                    <!-- Apply Section -->
-                    <div class="glass-panel">
-                        <h3>Apply for Letter</h3>
+                    <!-- Apply Form Section (Moved to Bottom Center) -->
+                    <div id="std-section-apply" class="glass-panel scroll-reveal"
+                        style="margin-top: 2rem; width: 100%;">
+                        <h3 style="text-align: left;"><i class="fas fa-paper-plane"
+                                style="color: var(--primary); margin-right: 10px;"></i> Apply for New Letter</h3>
                         <form id="request-form">
                             <div class="form-group">
-                                <label>Letter Type</label>
-                                <select id="req-type" required>
-                                    <option value="Leave Letter">Leave Letter</option>
-                                    <option value="On Duty (OD) Letter">On Duty (OD) Letter</option>
-                                    <option value="Bonafide Certificate Letter">Bonafide Certificate Letter</option>
-                                    <option value="Hostel Outpass Letter">Hostel Outpass Letter</option>
-                                    <option value="Hostel Vacating Letter">Hostel Vacating Letter</option>
-                                    <option value="ID Card Request Letter">ID Card Request Letter</option>
-                                    <option value="Fees Permission Letter">Fees Permission Letter</option>
-                                    <option value="Certificate Request Letter">Certificate Request Letter
-                                        (TC/Conduct/Course)</option>
-                                    <option value="Exam Related Letter">Exam Related Letter</option>
-                                    <option value="Scholarship Letter">Scholarship Letter</option>
-                                    <option value="Attendance Condonation Letter">Attendance Condonation Letter</option>
-                                </select>
+                                <label><i class="fas fa-file-alt"></i> Letter Type</label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-chevron-down"
+                                        style="left: auto; right: 1rem; font-size: 0.8rem;"></i>
+                                    <select id="req-type" required style="appearance: none;">
+                                        <option value="Leave Letter">Leave Letter</option>
+                                        <option value="On Duty (OD) Letter">On Duty (OD) Letter</option>
+                                        <option value="Bonafide Certificate Letter">Bonafide Certificate Letter</option>
+                                        <option value="Hostel Outpass Letter">Hostel Outpass Letter</option>
+                                        <option value="Hostel Vacating Letter">Hostel Vacating Letter</option>
+                                        <option value="ID Card Request Letter">ID Card Request Letter</option>
+                                        <option value="Fees Permission Letter">Fees Permission Letter</option>
+                                        <option value="Certificate Request Letter">Certificate Request Letter</option>
+                                        <option value="Exam Related Letter">Exam Related Letter</option>
+                                        <option value="Scholarship Letter">Scholarship Letter</option>
+                                    </select>
+                                </div>
                             </div>
                             <div class="form-group">
-                                <label>Subject</label>
-                                <input type="text" id="req-subject" placeholder="Enter subject..." required>
+                                <label><i class="fas fa-heading"></i> Subject</label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-quote-left"></i>
+                                    <input type="text" id="req-subject" placeholder="Enter subject..." required>
+                                </div>
                             </div>
                             <div class="form-group">
-                                <label>Reason</label>
-                                <textarea id="req-reason" rows="2" required></textarea>
+                                <label><i class="fas fa-align-left"></i> Reason</label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-pen" style="top: 1.5rem;"></i>
+                                    <textarea id="req-reason" rows="2" required
+                                        placeholder="Detailed reason for request..."></textarea>
+                                </div>
                             </div>
                             <div class="form-row">
-                                <div class="form-group">
-                                    <label>From</label>
+                                <div class="form-group" id="date-from-container">
+                                    <label id="date-from-label"><i class="fas fa-calendar-alt"></i> From Date</label>
                                     <input type="date" id="req-from" required>
                                 </div>
-                                <div class="form-group">
-                                    <label>To</label>
+                                <div class="form-group" id="date-to-container">
+                                    <label><i class="fas fa-calendar-check"></i> To Date</label>
                                     <input type="date" id="req-to" required>
                                 </div>
                             </div>
-                            <button type="submit" class="btn btn-primary">Submit Request</button>
+                            
+                            <!-- OD Letter Specific Fields -->
+                            <div id="od-fields" class="hidden" style="border: 1px dashed rgba(99, 102, 241, 0.3); border-radius: 12px; padding: 1rem; margin-top: 1rem; background: rgba(99, 102, 241, 0.03);">
+                                <h4 style="margin-bottom: 1rem; color: #6366f1; font-size: 0.9rem;"><i class="fas fa-users"></i> On Duty Details</h4>
+                                <div class="form-group">
+                                    <label><i class="fas fa-user-plus"></i> Team Members (Optional)</label>
+                                    <div id="team-members-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                        <div class="team-member-row" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                            <input type="text" class="team-member-name" placeholder="Member name" style="flex: 1; min-width: 120px;">
+                                            <input type="text" class="team-member-reg" placeholder="Reg. No." style="width: 100px;">
+                                            <input type="text" class="team-member-dept" placeholder="Department" style="width: 120px;">
+                                            <input type="text" class="team-member-year" placeholder="Year" style="width: 80px;">
+                                        </div>
+                                    </div>
+                                    <button type="button" id="add-team-member" class="btn btn-sm" style="margin-top: 0.5rem; background: rgba(99, 102, 241, 0.1); color: #6366f1; border: none; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                        <i class="fas fa-plus"></i> Add Member
+                                    </button>
+                                </div>
+                                <div class="form-group" style="margin-top: 1rem;">
+                                    <label><i class="fas fa-file-upload"></i> Event Proof (Optional)</label>
+                                    <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem;">
+                                        <input type="file" id="od-proof" accept="image/*,.pdf" style="display: none;">
+                                        <button type="button" id="upload-proof-btn" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: none; padding: 0.5rem 1rem;">
+                                            <i class="fas fa-cloud-upload-alt"></i> Choose File
+                                        </button>
+                                        <span id="proof-filename" style="font-size: 0.85rem; color: var(--text-muted);">No file selected</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">
+                                <i class="fas fa-paper-plane"></i> Submit Request
+                            </button>
                         </form>
                     </div>
 
-                    <!-- My Requests -->
-                    <div class="glass-panel">
-                        <h3>My Requests</h3>
-                        <div class="request-list" id="student-request-list"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. TUTOR DASHBOARD -->
-        <section id="dashboard-tutor" class="view-section hidden fade-in">
-            <div class="dashboard-container">
-                <div class="glass-panel profile-card">
-                    <div class="profile-header">
-                        <div class="profile-avatar"><i class="fas fa-chalkboard-teacher"></i></div>
-                        <div class="profile-info">
-                            <h2 id="staff-name-tutor">Staff User</h2>
-                            <span id="tutor-dept-display" class="badge">Department</span>
+                    <!-- Inline Letter Preview Section -->
+                    <div id="inline-letter-preview" class="glass-panel scroll-reveal hidden"
+                        style="margin-top: 2rem; margin-bottom: 2rem; width: 100%; scroll-margin-top: 100px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 1rem;">
+                            <h3>Letter Preview</h3>
+                            <div>
+                                <button class="btn btn-secondary btn-sm" onclick="app.printLetter()">
+                                    <i class="fas fa-print"></i> Print
+                                </button>
+                                <button class="btn btn-sm"
+                                    style="background:none; border:none; color:var(--text-muted); font-size: 1.2rem; cursor: pointer;"
+                                    onclick="document.getElementById('inline-letter-preview').classList.add('hidden')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
                         </div>
-                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
-                            <i class="fas fa-sign-out-alt"></i> Logout
-                        </button>
+                        <div id="inline-letter-content" class="letter-preview"></div>
                     </div>
                 </div>
+            </section>
 
-                <div class="stats-row">
-                    <div class="stat-card glass-panel">
-                        <h3>Total Requests</h3>
-                        <p id="tut-stat-total">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Pending Action</h3>
-                        <p id="tut-stat-pending">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Approved</h3>
-                        <p id="tut-stat-approved">-</p>
-                    </div>
-                </div>
-
-                <div class="glass-panel">
-                    <h3>Pending Requests</h3>
-                    <div class="request-list" id="tutor-request-list"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. HOD DASHBOARD -->
-        <section id="dashboard-hod" class="view-section hidden fade-in">
-            <div class="dashboard-container">
-                <div class="glass-panel profile-card">
-                    <div class="profile-header">
-                        <div class="profile-avatar"><i class="fas fa-user-shield"></i></div>
-                        <div class="profile-info">
-                            <h2 id="staff-name-hod">HOD User</h2>
-                            <span id="hod-dept-display" class="badge">Department Head</span>
+            <!-- 2. TUTOR DASHBOARD -->
+            <section id="dashboard-tutor" class="view-section hidden fade-in">
+                <div class="dashboard-container">
+                    <div id="tutor-section-header" class="dashboard-header glass-panel">
+                        <div class="user-profile">
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-chalkboard-teacher" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Tutor Name</span>
+                                    <span id="staff-name-tutor" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-id-badge" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Staff ID</span>
+                                    <span id="tutor-id-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-user-tie" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Designation</span>
+                                    <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Tutor</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="fas fa-building" style="color: #fff; font-size: 1.2rem;"></i>
+                                </div>
+                                <div style="display: flex; flex-direction: column; min-width: 0;">
+                                    <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Department</span>
+                                    <span id="tutor-dept-display" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                                </div>
+                            </div>
                         </div>
-                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
-                            <i class="fas fa-sign-out-alt"></i> Logout
-                        </button>
                     </div>
-                </div>
 
-                <div class="stats-row">
-                    <div class="stat-card glass-panel">
-                        <h3>Waiting for Review</h3>
-                        <p id="hod-stat-waiting">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Approved</h3>
-                        <p id="hod-stat-approved">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Rejected</h3>
-                        <p id="hod-stat-rejected">-</p>
-                    </div>
-                </div>
-
-                <div class="glass-panel">
-                    <h3>Tutor Approved Requests</h3>
-                    <div class="request-list" id="hod-request-list"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. PRINCIPAL DASHBOARD -->
-        <section id="dashboard-principal" class="view-section hidden fade-in">
-            <div class="dashboard-container">
-                <div class="glass-panel profile-card">
-                    <div class="profile-header">
-                        <div class="profile-avatar"><i class="fas fa-user-tie"></i></div>
-                        <div class="profile-info">
-                            <h2 id="staff-name-principal">Dr. Principal</h2>
-                            <span class="badge">College Principal</span>
+                    <div id="tutor-section-stats" class="stats-row">
+                        <div class="stat-card glass-panel stagger-1">
+                            <h3>Total Requests</h3>
+                            <p id="tut-stat-total">-</p>
                         </div>
-                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
-                            <i class="fas fa-sign-out-alt"></i> Logout
-                        </button>
-                    </div>
-                </div>
-
-                <div class="stats-row">
-                    <div class="stat-card glass-panel">
-                        <h3>Waiting for Review</h3>
-                        <p id="pri-stat-waiting">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Approved</h3>
-                        <p id="pri-stat-approved">-</p>
-                    </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Rejected</h3>
-                        <p id="pri-stat-rejected">-</p>
-                    </div>
-                </div>
-
-                <div class="glass-panel">
-                    <h3>HOD Approved Requests</h3>
-                    <div class="request-list" id="principal-request-list"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. ADMIN DASHBOARD -->
-        <section id="dashboard-admin" class="view-section hidden fade-in">
-            <div class="dashboard-container">
-                <div class="glass-panel profile-card">
-                    <div class="profile-header">
-                        <div class="profile-avatar"><i class="fas fa-user-cog"></i></div>
-                        <div class="profile-info">
-                            <h2 id="staff-name-admin">System Admin</h2>
-                            <span class="badge">Super Administrator</span>
+                        <div class="stat-card glass-panel stagger-2">
+                            <h3>Pending Action</h3>
+                            <p id="tut-stat-pending">-</p>
                         </div>
-                        <button class="logout-btn" onclick="app.logout()" style="margin-left: auto;">
-                            <i class="fas fa-sign-out-alt"></i> Logout
-                        </button>
+                        <div class="stat-card glass-panel stagger-3">
+                            <h3>Approved</h3>
+                            <p id="tut-stat-approved">-</p>
+                        </div>
+                        <div class="stat-card glass-panel stagger-4">
+                            <h3>Rejected</h3>
+                            <p id="tut-stat-rejected">-</p>
+                        </div>
+                    </div>
+
+                    <div id="tutor-section-pending" class="glass-panel scroll-reveal"
+                        style="overflow-x: auto; margin-bottom: 2rem;">
+                        <h3>Pending Requests</h3>
+                        <table class="staff-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Student Name</th>
+                                    <th>Reg No</th>
+                                    <th>Subject</th>
+                                    <th>Reason</th>
+                                    <th>Actions</th>
+                                    <th>View Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tutor-request-list">
+                                <!-- Requests will be populated here as <tr> -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="tutor-section-history" class="glass-panel scroll-reveal"
+                        style="overflow-x: auto; margin-top: 1.5rem;">
+                        <h3>Request History</h3>
+                        <table class="staff-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Student Name</th>
+                                    <th>Reg No</th>
+                                    <th>Subject</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>View Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tutor-history-list">
+                                <!-- History will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Inline Letter Preview Section -->
+                    <div id="tutor-letter-preview" class="glass-panel scroll-reveal hidden"
+                        style="margin-top: 2rem; width: 100%; scroll-margin-top: 100px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 1rem;">
+                            <h3>Letter Preview</h3>
+                            <div>
+                                <button class="btn btn-secondary btn-sm" onclick="app.printLetter()">
+                                    <i class="fas fa-print"></i> Print
+                                </button>
+                                <button class="btn btn-sm"
+                                    style="background:none; border:none; color:var(--text-muted); font-size: 1.2rem; cursor: pointer;"
+                                    onclick="document.getElementById('tutor-letter-preview').classList.add('hidden')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="tutor-letter-content" class="letter-preview"></div>
                     </div>
                 </div>
+            </section>
 
-                <div class="stats-row">
-                    <div class="stat-card glass-panel">
-                        <h3>Waiting for Review</h3>
-                        <p id="adm-stat-waiting">-</p>
+    <!-- 3. HOD DASHBOARD -->
+    <section id="dashboard-hod" class="view-section hidden fade-in">
+        <div class="dashboard-container">
+            <div id="hod-section-header" class="dashboard-header glass-panel">
+                <div class="user-profile" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-user-cog" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">HOD Name</span>
+                            <span id="staff-name-hod" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                        </div>
                     </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Approved</h3>
-                        <p id="adm-stat-approved">-</p>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-id-badge" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Staff ID</span>
+                            <span id="hod-id-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                        </div>
                     </div>
-                    <div class="stat-card glass-panel">
-                        <h3>Rejected</h3>
-                        <p id="adm-stat-rejected">-</p>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-crown" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Designation</span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Head of Department</span>
+                        </div>
                     </div>
-                </div>
-
-                <div class="glass-panel">
-                    <h3>Final Approval Requests</h3>
-                    <div class="request-list" id="admin-request-list"></div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-building" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Department</span>
+                            <span id="hod-dept-display" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </section>
 
-        <!-- View Letter Modal -->
-        <div id="letter-modal" class="modal hidden">
-            <div class="modal-content glass-panel" style="max-width: 900px;">
-                <div class="modal-header">
-                    <h3>View Signature Letter</h3>
-                    <div class="modal-actions">
-                        <button class="btn btn-secondary" onclick="app.printLetter()">
-                            <i class="fas fa-print"></i> Print / Save PDF
+            <div id="hod-section-stats" class="stats-row">
+                <div class="stat-card glass-panel stagger-1">
+                    <h3>Total Requests</h3>
+                    <p id="hod-stat-total">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-2">
+                    <h3>Pending Action</h3>
+                    <p id="hod-stat-pending">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-3">
+                    <h3>Approved</h3>
+                    <p id="hod-stat-approved">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-4">
+                    <h3>Rejected</h3>
+                    <p id="hod-stat-rejected">-</p>
+                </div>
+            </div>
+
+            <div id="hod-section-pending" class="glass-panel scroll-reveal"
+                style="overflow-x: auto; margin-bottom: 1.5rem;">
+                <h3>Tutor Approved Requests</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hod-request-list">
+                        <!-- Requests will be populated here as <tr> -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="hod-section-history" class="glass-panel scroll-reveal"
+                style="overflow-x: auto; margin-top: 1.5rem;">
+                <h3>Request History</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hod-history-list">
+                        <!-- History will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Inline Letter Preview Section -->
+            <div id="hod-letter-preview" class="glass-panel scroll-reveal hidden"
+                style="margin-top: 2rem; width: 100%; scroll-margin-top: 100px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 1rem;">
+                    <h3>Letter Preview</h3>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" onclick="app.printLetter()">
+                            <i class="fas fa-print"></i> Print
                         </button>
-                        <button class="btn-close" id="close-letter-modal">&times;</button>
+                        <button class="btn btn-sm"
+                            style="background:none; border:none; color:var(--text-muted); font-size: 1.2rem; cursor: pointer;"
+                            onclick="document.getElementById('hod-letter-preview').classList.add('hidden')">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
                 </div>
-                <div id="letter-text" class="letter-preview"></div>
+                <div id="hod-letter-content" class="letter-preview"></div>
             </div>
         </div>
+    </section>
 
-        <!-- Staff Action Modal (Shared) -->
-        <div id="staff-action-modal" class="modal hidden">
-            <div class="modal-content glass-panel">
-                <span class="close-modal" id="close-staff-modal">&times;</span>
-                <h3>Request Details</h3>
-                <div id="staff-modal-content">
-                    <!-- Dynamic Content -->
-                </div>
-                <div class="req-actions-area" style="margin-top: 1.5rem;">
-                    <label><strong>Remarks / Comment:</strong></label>
-                    <textarea id="staff-comment-box" class="comment-box" rows="3"
-                        placeholder="Enter remarks..."></textarea>
-                    <div style="display: flex; gap: 10px; margin-top: 10px;">
-                        <button id="btn-modal-approve" class="btn btn-primary" style="flex:1;">Approve</button>
-                        <button id="btn-modal-reject" class="btn btn-secondary"
-                            style="flex:1; border-color: var(--error); color: var(--error);">Reject</button>
+    <!-- 4. PRINCIPAL DASHBOARD -->
+    <section id="dashboard-principal" class="view-section hidden fade-in">
+        <div class="dashboard-container">
+            <div id="principal-section-header" class="dashboard-header glass-panel">
+                <div class="user-profile" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-user-graduate" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Principal Name</span>
+                            <span id="staff-name-principal" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-id-badge" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Staff ID</span>
+                            <span id="principal-id-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-award" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Designation</span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Principal</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-university" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Institution</span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Paavai Engineering College</span>
+                        </div>
                     </div>
                 </div>
             </div>
+
+            <div id="principal-section-stats" class="stats-row">
+                <div class="stat-card glass-panel stagger-1">
+                    <h3>Total Requests</h3>
+                    <p id="pri-stat-total">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-2">
+                    <h3>Pending Action</h3>
+                    <p id="pri-stat-pending">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-3">
+                    <h3>Approved</h3>
+                    <p id="pri-stat-approved">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-4">
+                    <h3>Rejected</h3>
+                    <p id="pri-stat-rejected">-</p>
+                </div>
+            </div>
+
+            <div id="principal-section-pending" class="glass-panel scroll-reveal"
+                style="overflow-x: auto; margin-bottom: 1.5rem;">
+                <h3>HOD Approved Requests</h3>
+                    <table class="staff-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Student Name</th>
+                                <th>Reg No</th>
+                                <th>Subject</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                                <th>View Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="principal-request-list">
+                            <!-- Requests will be populated here as <tr> -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="principal-section-history" class="glass-panel scroll-reveal"
+                    style="overflow-x: auto; margin-top: 1.5rem;">
+                    <h3>Request History</h3>
+                    <table class="staff-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Student Name</th>
+                                <th>Reg No</th>
+                                <th>Subject</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>View Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="principal-history-list">
+                            <!-- History will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Inline Letter Preview Section -->
+                <div id="principal-letter-preview" class="glass-panel scroll-reveal hidden"
+                    style="margin-top: 2rem; width: 100%; scroll-margin-top: 100px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 1rem;">
+                        <h3>Letter Preview</h3>
+                        <div>
+                            <button class="btn btn-secondary btn-sm" onclick="app.printLetter()">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                            <button class="btn btn-sm"
+                                style="background:none; border:none; color:var(--text-muted); font-size: 1.2rem; cursor: pointer;"
+                                onclick="document.getElementById('principal-letter-preview').classList.add('hidden')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="principal-letter-content" class="letter-preview"></div>
+                </div>
+            </div>
+    </section>
+
+    <!-- 5. ADMIN DASHBOARD -->
+    <section id="dashboard-admin" class="view-section hidden fade-in">
+        <div class="dashboard-container">
+            <div id="admin-section-header" class="dashboard-header glass-panel">
+                <div class="user-profile" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-user-shield" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Admin Name</span>
+                            <span id="staff-name-admin" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-id-badge" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Staff ID</span>
+                            <span id="admin-id-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-shield-alt" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Role</span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">System Administrator</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-server" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Access Level</span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Super Admin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-section-stats" class="stats-row">
+                <div class="stat-card glass-panel stagger-1">
+                    <h3>Total Requests</h3>
+                    <p id="adm-stat-total">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-2">
+                    <h3>Pending Action</h3>
+                    <p id="adm-stat-pending">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-3">
+                    <h3>Approved</h3>
+                    <p id="adm-stat-approved">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-4">
+                    <h3>Rejected</h3>
+                    <p id="adm-stat-rejected">-</p>
+                </div>
+            </div>
+
+            <div id="admin-section-pending" class="glass-panel scroll-reveal"
+                style="overflow-x: auto; margin-bottom: 1.5rem;">
+                <h3>Final Approval Requests</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-request-list">
+                        <!-- Requests will be populated here as <tr> -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="admin-section-history" class="glass-panel scroll-reveal"
+                style="overflow-x: auto; margin-top: 1.5rem;">
+                <h3>Request History</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-history-list">
+                        <!-- History will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Inline Letter Preview Section -->
+            <div id="admin-letter-preview" class="glass-panel scroll-reveal hidden"
+                style="margin-top: 2rem; width: 100%; scroll-margin-top: 100px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 1rem;">
+                    <h3>Letter Preview</h3>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" onclick="app.printLetter()">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                        <button class="btn btn-sm"
+                            style="background:none; border:none; color:var(--text-muted); font-size: 1.2rem; cursor: pointer;"
+                            onclick="document.getElementById('admin-letter-preview').classList.add('hidden')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="admin-letter-content" class="letter-preview"></div>
+            </div>
         </div>
+    </section>
+
+    <!-- 6. COE DASHBOARD -->
+    <section id="dashboard-coe" class="view-section hidden fade-in">
+        <div class="dashboard-container" style="display: flex; flex-direction: column; align-items: center;">
+            <div id="coe-section-header" class="dashboard-header glass-panel" style="width: 100%; max-width: 900px; margin: 0 auto;">
+                <div class="user-profile" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%;">
+                    <div style="display: flex; justify-content: center; align-items: center; width: 100%; gap: 2.5rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem; padding: 1.2rem 2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15); min-width: 220px;">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-user-graduate" style="color: #fff; font-size: 1.2rem;"></i>
+                            </div>
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">COE Name</span>
+                                <span id="staff-name-coe" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem; padding: 1.2rem 2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15); min-width: 220px;">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-id-badge" style="color: #fff; font-size: 1.2rem;"></i>
+                            </div>
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Staff ID</span>
+                                <span id="coe-id-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem; padding: 1.2rem 2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15); min-width: 220px;">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-clipboard-check" style="color: #fff; font-size: 1.2rem;"></i>
+                            </div>
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Role</span>
+                                <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Controller of Examinations</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem; padding: 1.2rem 2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15); min-width: 220px;">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-file-alt" style="color: #fff; font-size: 1.2rem;"></i>
+                            </div>
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Exam Letters</span>
+                                <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Final Approver</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="coe-section-stats" class="stats-row">
+                <div class="stat-card glass-panel stagger-1">
+                    <h3>Total Requests</h3>
+                    <p id="coe-stat-total">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-2">
+                    <h3>Pending Action</h3>
+                    <p id="coe-stat-pending">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-3">
+                    <h3>Approved</h3>
+                    <p id="coe-stat-approved">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-4">
+                    <h3>Rejected</h3>
+                    <p id="coe-stat-rejected">-</p>
+                </div>
+            </div>
+
+            <div id="coe-section-pending" class="glass-panel scroll-reveal" style="overflow-x: auto; margin-bottom: 1.5rem;">
+                <h3>Exam Letter Requests (Final Approval)</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coe-request-list">
+                    </tbody>
+                </table>
+            </div>
+            <div id="coe-section-history" class="glass-panel scroll-reveal" style="overflow-x: auto; margin-top: 1.5rem;">
+                <h3>Request History</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coe-history-list">
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="coe-letter-preview" class="glass-panel scroll-reveal hidden" style="margin-top: 2rem; width: 100%; scroll-margin-top: 100px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 1rem;">
+                    <h3>Letter Preview</h3>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" onclick="app.printLetter()">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                        <button class="btn btn-sm" style="background:none; border:none; color:var(--text-muted); font-size: 1.2rem; cursor: pointer;" onclick="document.getElementById('coe-letter-preview').classList.add('hidden')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="coe-letter-content" class="letter-preview"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. WARDEN DASHBOARD -->
+    <section id="dashboard-warden" class="view-section hidden fade-in">
+        <div class="dashboard-container">
+            <div id="warden-section-header" class="dashboard-header glass-panel">
+                <div class="user-profile" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-home" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Warden Name</span>
+                            <span id="staff-name-warden" style="font-size: 1rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-id-badge" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Staff ID</span>
+                            <span id="warden-id-display" style="font-size: 1rem; font-weight: 700; color: #1e293b;">--</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-building" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Role</span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Hostel Warden</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-door-open" style="color: #fff; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                            <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500; text-transform: uppercase;">Outpass Letters</span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Final Approver</span>
+                        </div>
+                        <div style="min-width: 16px;"></div>
+                    </div>
+                    <div style="background: none; box-shadow: none;"></div>
+                </div>
+            </div>
+
+            <div id="warden-section-stats" class="stats-row">
+                <div class="stat-card glass-panel stagger-1">
+                    <h3>Total Requests</h3>
+                    <p id="warden-stat-total">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-2">
+                    <h3>Pending Action</h3>
+                    <p id="warden-stat-pending">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-3">
+                    <h3>Approved</h3>
+                    <p id="warden-stat-approved">-</p>
+                </div>
+                <div class="stat-card glass-panel stagger-4">
+                    <h3>Rejected</h3>
+                    <p id="warden-stat-rejected">-</p>
+                </div>
+            </div>
+
+            <div id="warden-section-pending" class="glass-panel scroll-reveal" style="overflow-x: auto; margin-bottom: 1.5rem;">
+                <h3>Hostel Outpass Requests (Final Approval)</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="warden-request-list">
+                    </tbody>
+                </table>
+            </div>
+            <div id="warden-section-history" class="glass-panel scroll-reveal" style="overflow-x: auto; margin-top: 1.5rem;">
+                <h3>Request History</h3>
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>View Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="warden-history-list">
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="warden-letter-preview" class="glass-panel scroll-reveal hidden" style="margin-top: 2rem; width: 100%; scroll-margin-top: 100px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 1rem;">
+                    <h3>Letter Preview</h3>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" onclick="app.printLetter()">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                        <button class="btn btn-sm" style="background:none; border:none; color:var(--text-muted); font-size: 1.2rem; cursor: pointer;" onclick="document.getElementById('warden-letter-preview').classList.add('hidden')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="warden-letter-content" class="letter-preview"></div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <!-- View Letter Modal -->
+    <div id="letter-modal" class="modal hidden">
+        <div class="modal-content glass-panel" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>View Signature Letter</h3>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="app.printLetter()">
+                        <i class="fas fa-print"></i> Print / Save PDF
+                    </button>
+                    <button class="btn-close" id="close-letter-modal">&times;</button>
+                </div>
+            </div>
+            <div id="letter-text" class="letter-preview"></div>
+        </div>
+    </div>
+
+    <!-- Staff Action Modal (Shared) -->
+    <div id="staff-action-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-modal" id="close-staff-modal">&times;</span>
+            <h3>Request Details</h3>
+            <div id="staff-modal-content">
+                <!-- Dynamic Content -->
+            </div>
+            <div class="req-actions-area" style="margin-top: 1.5rem;">
+                <label><strong>Remarks / Comment:</strong></label>
+                <textarea id="staff-comment-box" class="comment-box" rows="3" placeholder="Enter remarks..."></textarea>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button id="btn-modal-approve" class="btn btn-primary" style="flex:1;">Approve</button>
+                    <button id="btn-modal-reject" class="btn btn-secondary"
+                        style="flex:1; border-color: var(--error); color: var(--error);">Reject</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guidance Chatbot -->
+    <div class="chatbot-container" id="chatbot-container">
+        <button class="chatbot-trigger" id="chatbot-trigger" title="Get Guidance">
+            <i class="fas fa-robot"></i>
+        </button>
+        <div class="chatbot-window" id="chatbot-window">
+            <div class="chat-header">
+                <h3><i class="fas fa-robot"></i> PEC Assistant</h3>
+                <span class="close-chat" id="close-chat"><i class="fas fa-times"></i></span>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-bubble bubble-bot">
+                    Hello! I'm your PEC guidance assistant. How can I help you today?
+                </div>
+            </div>
+            <!-- Quick replies removed: users must type manually -->
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Type a message...">
+                <button class="btn-send" id="btn-send-chat">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
 
     </div>
 
     <script src="js/debug.js"></script>
     <script src="js/app.js?v=3"></script>
+    <script src="js/chatbot.js"></script>
 </body>
 
 </html>

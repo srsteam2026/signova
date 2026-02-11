@@ -1,14 +1,54 @@
 const app = {
     user: null,
     isMock: false, // Flag to track if we are in mock mode
+    
+    // Letter types that require admin approval (full chain)
+    ADMIN_REQUIRED_LETTERS: ['Fees Permission', 'Hostel Vacating'],
+    
+    // Letter types that require COE approval (exam related)
+    COE_REQUIRED_LETTERS: ['Exam', 'Hall Ticket', 'Revaluation', 'Supplementary', 'Arrear'],
+    
+    // Letter types that require Warden approval (hostel outpass)
+    WARDEN_REQUIRED_LETTERS: ['Hostel Outpass', 'Outpass'],
+    
+    // Check if letter type requires admin approval
+    requiresAdminApproval: (letterType) => {
+        return app.ADMIN_REQUIRED_LETTERS.some(type => 
+            letterType && letterType.toLowerCase().includes(type.toLowerCase())
+        );
+    },
+    
+    // Check if letter type requires COE approval (exam related)
+    requiresCOEApproval: (letterType) => {
+        return app.COE_REQUIRED_LETTERS.some(type => 
+            letterType && letterType.toLowerCase().includes(type.toLowerCase())
+        );
+    },
+    
+    // Check if letter type requires Warden approval (hostel outpass)
+    requiresWardenApproval: (letterType) => {
+        return app.WARDEN_REQUIRED_LETTERS.some(type => 
+            letterType && letterType.toLowerCase().includes(type.toLowerCase())
+        );
+    },
+    
+    // Check if request is fully approved (considers letter type)
+    isFullyApproved: (req) => {
+        if (app.requiresCOEApproval(req.letter_type)) {
+            return req.coe_status === 'Approved';
+        } else if (app.requiresWardenApproval(req.letter_type)) {
+            return req.warden_status === 'Approved';
+        } else if (app.requiresAdminApproval(req.letter_type)) {
+            return req.admin_status === 'Approved';
+        } else {
+            return req.principal_status === 'Approved';
+        }
+    },
 
     // Mock Data for Fallback
     mockData: {
-        user: { id: 1, name: "Student Demo", role: "student", register_number: "REG001" },
-        requests: [
-            { id: 1, letter_type: "Leave Letter", reason: "Fever", from_date: "2023-10-01", to_date: "2023-10-02", tutor_status: "Approved", hod_status: "Approved", admin_status: "Approved", created_at: "2023-10-01" },
-            { id: 2, letter_type: "Bonafide Certificate", reason: "Scholarship", from_date: "2023-10-05", to_date: "2023-10-05", tutor_status: "Pending", hod_status: "Pending", admin_status: "Pending", created_at: "2023-10-05" }
-        ]
+        user: { id: 1, name: "Student Name", role: "student", register_number: "REG001" },
+        requests: []
     },
 
     // Zero Gravity Parallax
@@ -126,6 +166,7 @@ const app = {
 
             app.setupEventListeners();
             app.setupParallax();
+            app.initScrollReveal();
 
             const token = localStorage.getItem('auth_token');
             if (token) {
@@ -213,7 +254,7 @@ const app = {
         if (roleSelect && deptGroup && deptInput) {
             const toggleDept = () => {
                 const role = roleSelect.value;
-                if (role === 'principal' || role === 'admin') {
+                if (role === 'principal' || role === 'admin' || role === 'coe' || role === 'warden') {
                     deptGroup.classList.add('hidden');
                     deptInput.removeAttribute('required');
                 } else {
@@ -231,6 +272,107 @@ const app = {
         if (savedId) {
             document.getElementById('login-identifier').value = savedId;
             document.getElementById('remember-me').checked = true;
+        }
+
+        // Date Restrictions for Request Form
+        const reqFrom = document.getElementById('req-from');
+        const reqTo = document.getElementById('req-to');
+        const reqType = document.getElementById('req-type');
+        const dateToContainer = document.getElementById('date-to-container');
+        const dateFromLabel = document.getElementById('date-from-label');
+
+        if (reqFrom && reqTo && reqType && dateToContainer && dateFromLabel) {
+            const today = new Date().toISOString().split('T')[0];
+            reqFrom.setAttribute('min', today);
+            reqTo.setAttribute('min', today);
+
+            const odFields = document.getElementById('od-fields');
+
+            const updateDateFields = () => {
+                const type = reqType.value;
+                const needsRange = [
+                    'Leave Letter',
+                    'On Duty (OD) Letter',
+                    'Hostel Outpass Letter'
+                ].includes(type);
+
+                if (needsRange) {
+                    dateToContainer.classList.remove('hidden');
+                    dateFromLabel.innerText = "From Date";
+                    reqTo.setAttribute('required', 'true');
+                } else {
+                    dateToContainer.classList.add('hidden');
+                    dateFromLabel.innerText = "Date";
+                    reqTo.removeAttribute('required');
+                }
+
+                // Show/hide OD/Bonafide-specific fields (team members & proof)
+                if (odFields) {
+                    if (type === 'On Duty (OD) Letter' || type === 'Bonafide Certificate Letter') {
+                        odFields.classList.remove('hidden');
+                        // Update section header based on type
+                        const odHeader = odFields.querySelector('h4');
+                        if (odHeader) {
+                            if (type === 'Bonafide Certificate Letter') {
+                                odHeader.innerHTML = '<i class="fas fa-users"></i> Additional Details (Team Members & Proof)';
+                            } else {
+                                odHeader.innerHTML = '<i class="fas fa-users"></i> On Duty Details';
+                            }
+                        }
+                    } else {
+                        odFields.classList.add('hidden');
+                    }
+                }
+            };
+
+            reqType.addEventListener('change', updateDateFields);
+            updateDateFields(); // Run on init
+
+            reqFrom.addEventListener('change', () => {
+                reqTo.setAttribute('min', reqFrom.value);
+                if (reqTo.value && reqTo.value < reqFrom.value) {
+                    reqTo.value = reqFrom.value;
+                }
+            });
+
+            // Add team member button
+            const addMemberBtn = document.getElementById('add-team-member');
+            if (addMemberBtn) {
+                addMemberBtn.addEventListener('click', () => {
+                    const list = document.getElementById('team-members-list');
+                    const newRow = document.createElement('div');
+                    newRow.className = 'team-member-row';
+                    newRow.style.cssText = 'display: flex; gap: 0.5rem; flex-wrap: wrap;';
+                    newRow.innerHTML = `
+                        <input type="text" class="team-member-name" placeholder="Member name" style="flex: 1; min-width: 120px;">
+                        <input type="text" class="team-member-reg" placeholder="Reg. No." style="width: 100px;">
+                        <input type="text" class="team-member-dept" placeholder="Department" style="width: 120px;">
+                        <input type="text" class="team-member-year" placeholder="Year" style="width: 80px;">
+                        <button type="button" class="remove-member-btn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: none; padding: 0.4rem 0.6rem; border-radius: 6px; cursor: pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    list.appendChild(newRow);
+                    newRow.querySelector('.remove-member-btn').addEventListener('click', () => newRow.remove());
+                });
+            }
+
+            // File upload button
+            const uploadBtn = document.getElementById('upload-proof-btn');
+            const fileInput = document.getElementById('od-proof');
+            const filenameSpan = document.getElementById('proof-filename');
+            if (uploadBtn && fileInput) {
+                uploadBtn.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', () => {
+                    if (fileInput.files.length > 0) {
+                        filenameSpan.textContent = fileInput.files[0].name;
+                        filenameSpan.style.color = '#10b981';
+                    } else {
+                        filenameSpan.textContent = 'No file selected';
+                        filenameSpan.style.color = 'var(--text-muted)';
+                    }
+                });
+            }
         }
     },
 
@@ -278,7 +420,7 @@ const app = {
         // Mock role switching (Update to use Selector + ID logic)
         app.mockData.user = {
             id: 99,
-            name: "Demo " + roleSelect,
+            name: roleSelect === 'student' ? "Student Name" : "Demo " + roleSelect,
             role: roleSelect,
             register_number: identifier || "DEMO001",
             department: department || 'CSE'
@@ -390,17 +532,29 @@ const app = {
         try {
             console.log(`[UI] Loading dashboard for role: ${app.user.role}`);
 
-            // Check if navbar exists
-            const navbar = document.getElementById('navbar');
-            if (navbar) {
-                navbar.classList.remove('hidden');
-            } else {
-                console.warn("Navbar not found in DOM");
+            // Sidebar Logic
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) {
+                sidebar.classList.remove('hidden');
+                document.body.classList.add('with-sidebar');
+
+                // Sync Sidebar Profile
+                const sbName = document.getElementById('sidebar-user-name');
+                const sbRole = document.getElementById('sidebar-user-role');
+                if (sbName) sbName.textContent = app.user.name;
+                if (sbRole) sbRole.textContent = (app.user.role || 'User').toUpperCase();
+
+                // Sidebar Logout
+                const sbLogout = document.getElementById('logout-btn-sidebar');
+                if (sbLogout) sbLogout.onclick = app.handleLogout;
             }
 
-            const logoutBtn = document.getElementById('logout-btn');
-            if (logoutBtn) {
-                logoutBtn.classList.remove('hidden');
+            // Mobile toggle logic (attach only once or check existence)
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            if (mobileBtn) {
+                mobileBtn.onclick = () => {
+                    sidebar.classList.toggle('mobile-open');
+                };
             }
 
             // Hide all dashboards
@@ -419,8 +573,12 @@ const app = {
                 // Sync Profile Cards
                 document.querySelectorAll('.student-name-display').forEach(el => el.textContent = app.user.name);
                 document.querySelectorAll('.student-reg-display').forEach(el => el.textContent = app.user.register_number || 'REG???');
+                document.querySelectorAll('.student-year-display').forEach(el => el.textContent = app.user.year || '3rd Year / 6th Semester');
                 document.querySelectorAll('.student-dept-display').forEach(el => el.textContent = app.user.department || 'General');
                 app.fetchStudentRequests();
+
+                // Default to Dashboard view
+                app.showStdDashboard();
             } else {
                 // Map roles to dashboard IDs
                 let dashboardId = `dashboard-${role}`;
@@ -445,6 +603,7 @@ const app = {
                 }
 
                 if (role === 'tutor' || role === 'hod') {
+                    console.log(`[DEBUG] Staff role detected: ${role}. Adding body-staff class.`);
                     document.body.classList.add('body-staff');
                 } else {
                     document.body.classList.add('body-executive');
@@ -455,21 +614,41 @@ const app = {
                     document.querySelectorAll('#staff-name-tutor').forEach(el => el.textContent = app.user.name);
                     const tutDept = document.getElementById('tutor-dept-display');
                     if (tutDept) tutDept.textContent = app.user.department || 'Staff';
+                    const tutId = document.getElementById('tutor-id-display');
+                    if (tutId) tutId.textContent = app.user.regNumber || app.user.staffId || '--';
                 }
                 if (role === 'hod') {
                     document.querySelectorAll('#staff-name-hod').forEach(el => el.textContent = app.user.name);
                     const hodDept = document.getElementById('hod-dept-display');
                     if (hodDept) hodDept.textContent = app.user.department || 'Head';
+                    const hodId = document.getElementById('hod-id-display');
+                    if (hodId) hodId.textContent = app.user.regNumber || app.user.staffId || '--';
                 }
                 if (role === 'principal') {
                     document.querySelectorAll('#staff-name-principal').forEach(el => el.textContent = app.user.name);
+                    const priId = document.getElementById('principal-id-display');
+                    if (priId) priId.textContent = app.user.regNumber || app.user.staffId || '--';
                 }
                 if (role === 'admin') {
                     document.querySelectorAll('#staff-name-admin').forEach(el => el.textContent = app.user.name);
+                    const admId = document.getElementById('admin-id-display');
+                    if (admId) admId.textContent = app.user.regNumber || app.user.staffId || '--';
+                }
+                if (role === 'coe') {
+                    document.querySelectorAll('#staff-name-coe').forEach(el => el.textContent = app.user.name);
+                    const coeId = document.getElementById('coe-id-display');
+                    if (coeId) coeId.textContent = app.user.regNumber || app.user.staffId || '--';
+                }
+                if (role === 'warden') {
+                    document.querySelectorAll('#staff-name-warden').forEach(el => el.textContent = app.user.name);
+                    const wardenId = document.getElementById('warden-id-display');
+                    if (wardenId) wardenId.textContent = app.user.regNumber || app.user.staffId || '--';
                 }
 
                 document.body.classList.remove('login-mode'); // CRITICAL: Reveal content
+                document.body.classList.add('with-sidebar'); // Layout fix
                 app.showView(dashboardId);
+                app.showStaffDashboard(); // Activate sidebar logic
                 app.fetchStaffRequests();
             }
             app.fetchStats();
@@ -482,55 +661,319 @@ const app = {
     logout: () => {
         localStorage.removeItem('auth_token');
         app.user = null;
-        document.body.classList.remove('body-student', 'body-staff', 'body-executive');
+        document.body.classList.remove('body-student', 'body-staff', 'body-executive', 'with-sidebar');
+        document.getElementById('sidebar').classList.add('hidden');
         app.showView('auth-section');
         app.showToast('Logged out successfully', 'info');
     },
 
+
+    // --- Sidebar Navigation Routing ---
+    navDashboard: (e) => {
+        if (e) e.preventDefault();
+        const role = (app.user.role || '').toLowerCase();
+        if (role === 'student') app.showStdDashboard();
+        else app.showStaffDashboard();
+    },
+
+    navRequests: (e) => {
+        if (e) e.preventDefault();
+        const role = (app.user.role || '').toLowerCase();
+        if (role === 'student') app.showStdRequests();
+        else app.showStaffRequests();
+    },
+
+    navHistory: (e) => {
+        if (e) e.preventDefault();
+        const role = (app.user.role || '').toLowerCase();
+        if (role === 'student') app.showStdHistory();
+        else app.showStaffHistory();
+    },
+
+    navProfile: (e) => {
+        if (e) e.preventDefault();
+        const role = (app.user.role || '').toLowerCase();
+        if (role === 'student') app.showStdProfile();
+        else app.showStaffProfile();
+    },
+
+    // --- Staff Sidebar Navigation ---
+    getRolePrefix: () => {
+        const role = (app.user.role || '').toLowerCase();
+        if (role === 'tutor') return 'tutor';
+        if (role === 'hod') return 'hod';
+        if (role === 'principal') return 'principal';
+        if (role === 'admin') return 'admin';
+        if (role === 'coe') return 'coe';
+        if (role === 'warden') return 'warden';
+        return '';
+    },
+
+    hideAllStaffSections: () => {
+        const prefix = app.getRolePrefix();
+        if (!prefix) return;
+        ['section-header', 'section-stats', 'section-pending', 'section-history'].forEach(suffix => {
+            const el = document.getElementById(`${prefix}-${suffix}`);
+            if (el) el.classList.add('hidden');
+        });
+        
+        // Hide inline letter preview when navigating
+        const role = (app.user.role || '').toLowerCase();
+        const previewIds = {
+            'tutor': 'tutor-letter-preview',
+            'hod': 'hod-letter-preview',
+            'principal': 'principal-letter-preview',
+            'admin': 'admin-letter-preview',
+            'coe': 'coe-letter-preview',
+            'warden': 'warden-letter-preview'
+        };
+        const previewId = previewIds[role];
+        if (previewId) {
+            const preview = document.getElementById(previewId);
+            if (preview) preview.classList.add('hidden');
+        }
+        
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(el => el.classList.remove('active'));
+    },
+
+    // Update stats display for staff dashboards
+    updateStaffStats: (role, stats) => {
+        let prefix = '';
+        if (role === 'tutor') prefix = 'tut';
+        else if (role === 'hod') prefix = 'hod';
+        else if (role === 'principal') prefix = 'pri';
+        else if (role === 'admin') prefix = 'adm';
+        else if (role === 'coe') prefix = 'coe';
+        else if (role === 'warden') prefix = 'warden';
+
+        const statsMap = {
+            total: stats.total || 0,
+            pending: stats.pending || 0,
+            approved: stats.approved || 0,
+            rejected: stats.rejected || 0
+        };
+
+        Object.entries(statsMap).forEach(([key, value]) => {
+            const el = document.getElementById(`${prefix}-stat-${key}`);
+            if (el) el.textContent = value;
+        });
+    },
+
+    showStaffDashboard: (e) => {
+        console.log("[DEBUG] showStaffDashboard called");
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+        console.log(`[DEBUG] Role prefix: ${prefix}`);
+        // Dashboard: Header + Stats + Pending + History (Full View)
+        ['section-header', 'section-stats', 'section-pending', 'section-history'].forEach(suffix => {
+            const el = document.getElementById(`${prefix}-${suffix}`);
+            if (el) el.classList.remove('hidden');
+        });
+        document.getElementById('nav-dashboard').classList.add('active');
+    },
+
+    showStaffRequests: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+        // Requests: Header + Stats + Pending
+        ['section-header', 'section-stats', 'section-pending'].forEach(suffix => {
+            const el = document.getElementById(`${prefix}-${suffix}`);
+            if (el) el.classList.remove('hidden');
+        });
+        document.getElementById('nav-requests').classList.add('active');
+    },
+
+    showStaffHistory: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+        // History: Header + Stats + History
+        ['section-header', 'section-stats', 'section-history'].forEach(suffix => {
+            const el = document.getElementById(`${prefix}-${suffix}`);
+            if (el) el.classList.remove('hidden');
+        });
+        document.getElementById('nav-history').classList.add('active');
+    },
+
+    showStaffProfile: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+        // Profile: Header + Stats
+        ['section-header', 'section-stats'].forEach(suffix => {
+            const el = document.getElementById(`${prefix}-${suffix}`);
+            if (el) el.classList.remove('hidden');
+        });
+        document.getElementById('nav-profile').classList.add('active');
+    },
+
+    // --- Student Sidebar Navigation ---
+    hideAllStdSections: () => {
+        // Only hide the main content sections
+        ['std-section-apply', 'std-section-history', 'std-section-profile', 'std-section-active'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+
+        // Hide inline letter preview when navigating
+        const letterPreview = document.getElementById('inline-letter-preview');
+        if (letterPreview) letterPreview.classList.add('hidden');
+
+        // Ensure Header and Stats are ALWAYS visible for all 4 views
+        ['std-section-header', 'std-section-stats'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        });
+
+        // Reset sidebar active states
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(el => el.classList.remove('active'));
+    },
+
+    showStdDashboard: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStdSections();
+
+        // Dashboard: Show Active Requests only
+        document.getElementById('std-section-active').classList.remove('hidden');
+        document.getElementById('nav-dashboard').classList.add('active');
+    },
+
+    showStdRequests: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStdSections();
+
+        // Requests: Show Apply Form + Active Requests
+        document.getElementById('std-section-apply').classList.remove('hidden');
+        document.getElementById('nav-requests').classList.add('active');
+    },
+
+    showStdHistory: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStdSections();
+
+        // History: Show History Table
+        document.getElementById('std-section-history').classList.remove('hidden');
+        document.getElementById('nav-history').classList.add('active');
+    },
+
+    showStdProfile: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStdSections();
+
+        // Profile: Hide header and stats, show only profile details
+        document.getElementById('std-section-header').classList.add('hidden');
+        document.getElementById('std-section-stats').classList.add('hidden');
+        document.getElementById('std-section-profile').classList.remove('hidden');
+        document.getElementById('nav-profile').classList.add('active');
+
+        // Populate profile with student data
+        const user = app.user || {};
+        document.getElementById('profile-name').textContent = user.name || '--';
+        document.getElementById('profile-reg-number').textContent = user.register_number || user.userId || '--';
+        document.getElementById('profile-department').textContent = user.department || '--';
+        document.getElementById('profile-email').textContent = user.email || '--';
+        document.getElementById('profile-year').textContent = user.year || '3rd Year / 6th Semester';
+        document.getElementById('profile-phone').textContent = user.phone || '--';
+        document.getElementById('profile-roll-number').textContent = user.roll_number || '--';
+        document.getElementById('profile-address').textContent = user.address || '--';
+    },
+    // ----------------------------------
     fetchStats: async () => {
         try {
             const res = await app.safeFetch('/api/requests/stats');
             const stats = await res.json();
-            const role = (app.user.role || '').toLowerCase(); // Normalize
+            const role = (app.user.role || '').toLowerCase();
 
-            if (role === 'student') {
-                document.getElementById('std-stat-total').textContent = stats.total;
-                document.getElementById('std-stat-pending').textContent = stats.pending;
-                document.getElementById('std-stat-approved').textContent = stats.approved;
-            } else if (role === 'tutor') {
-                document.getElementById('tut-stat-total').textContent = stats.total;
-                document.getElementById('tut-stat-pending').textContent = stats.pending;
-                document.getElementById('tut-stat-approved').textContent = stats.approved;
-            } else if (role === 'hod') {
-                document.getElementById('hod-stat-waiting').textContent = stats.waiting || stats.pending; // Fallback
-                document.getElementById('hod-stat-approved').textContent = stats.approved;
-                document.getElementById('hod-stat-rejected').textContent = stats.rejected;
-            } else if (role === 'admin' || role === 'principal') {
-                // Principal and Admin now share similar stats keys
-                if (document.getElementById('adm-stat-waiting')) {
-                    document.getElementById('adm-stat-waiting').textContent = stats.waiting || stats.pending;
-                    document.getElementById('adm-stat-approved').textContent = stats.approved;
-                    document.getElementById('adm-stat-rejected').textContent = stats.rejected;
-                }
-                if (document.getElementById('pri-stat-waiting')) {
-                    document.getElementById('pri-stat-waiting').textContent = stats.waiting || stats.pending;
-                    document.getElementById('pri-stat-approved').textContent = stats.approved;
-                    document.getElementById('pri-stat-rejected').textContent = stats.rejected;
-                }
+            let prefix = '';
+            if (role === 'student') prefix = 'id'; // Re-standardized to 'id' in previous turns
+            else if (role === 'tutor') prefix = 'tut';
+            else if (role === 'hod') prefix = 'hod';
+            else if (role === 'principal') prefix = 'pri';
+            else if (role === 'admin') prefix = 'adm';
+
+            if (prefix) {
+                const statsMap = {
+                    total: stats.total || 0,
+                    pending: stats.pending || 0,
+                    approved: stats.approved || 0,
+                    rejected: stats.rejected || 0
+                };
+
+                Object.entries(statsMap).forEach(([key, value]) => {
+                    const elId = `${prefix}-stat-${key}`;
+                    const el = document.getElementById(elId);
+                    if (el) {
+                        const currentVal = parseInt(el.textContent) || 0;
+                        if (currentVal !== value) {
+                            app.animateValue(elId, currentVal, value, 1000);
+                        } else {
+                            el.textContent = value;
+                        }
+                    }
+                });
             }
+
         } catch (err) {
-            console.error(err);
+            console.error("Error fetching stats:", err);
         }
+    },
+
+    animateValue: (id, start, end, duration) => {
+        const obj = document.getElementById(id);
+        if (!obj) return;
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerHTML = Math.floor(progress * (end - start) + start);
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
+    },
+
+    initScrollReveal: () => {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // Observe elements with .scroll-reveal class
+        document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
     },
 
     handleSubmitRequest: async (e) => {
         e.preventDefault();
+        
+        // Collect team members for OD Letter and Bonafide Certificate Letter
+        let teamMembers = [];
+        const letterType = document.getElementById('req-type').value;
+        if (letterType === 'On Duty (OD) Letter' || letterType === 'Bonafide Certificate Letter') {
+            const memberRows = document.querySelectorAll('.team-member-row');
+            memberRows.forEach(row => {
+                const name = row.querySelector('.team-member-name')?.value?.trim();
+                const reg = row.querySelector('.team-member-reg')?.value?.trim();
+                const dept = row.querySelector('.team-member-dept')?.value?.trim();
+                const year = row.querySelector('.team-member-year')?.value?.trim();
+                if (name || reg) {
+                    teamMembers.push({ name: name || '', register_number: reg || '', department: dept || '', year: year || '' });
+                }
+            });
+        }
+
         const body = {
-            letter_type: document.getElementById('req-type').value,
+            letter_type: letterType,
             subject: document.getElementById('req-subject').value,
             reason: document.getElementById('req-reason').value,
             from_date: document.getElementById('req-from').value,
-            to_date: document.getElementById('req-to').value
+            to_date: document.getElementById('req-to').value,
+            team_members: teamMembers.length > 0 ? JSON.stringify(teamMembers) : null
         };
 
         try {
@@ -553,6 +996,27 @@ const app = {
                 if (modal) modal.classList.add('hidden');
 
                 document.getElementById('request-form').reset();
+                // Reset team members to single row
+                const teamList = document.getElementById('team-members-list');
+                if (teamList) {
+                    teamList.innerHTML = `
+                        <div class="team-member-row" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <input type="text" class="team-member-name" placeholder="Member name" style="flex: 1; min-width: 120px;">
+                            <input type="text" class="team-member-reg" placeholder="Reg. No." style="width: 100px;">
+                            <input type="text" class="team-member-dept" placeholder="Department" style="width: 120px;">
+                            <input type="text" class="team-member-year" placeholder="Year" style="width: 80px;">
+                        </div>
+                    `;
+                }
+                // Reset file input
+                const fileInput = document.getElementById('od-proof');
+                const filenameSpan = document.getElementById('proof-filename');
+                if (fileInput) fileInput.value = '';
+                if (filenameSpan) {
+                    filenameSpan.textContent = 'No file selected';
+                    filenameSpan.style.color = 'var(--text-muted)';
+                }
+                
                 app.fetchStudentRequests();
             } else {
                 const data = await res.json();
@@ -563,70 +1027,113 @@ const app = {
         }
     },
 
-    fetchStudentRequests: async () => {
-        const container = document.getElementById('student-request-list');
-        if (!container) return;
-        container.innerHTML = '<p class="loading">Loading requests...</p>';
-
-        try {
-            console.log("[UI] Fetching requests for student...");
-            const res = await app.safeFetch('/api/requests');
-            const requests = await res.json();
-
-            container.innerHTML = requests.length ? '' : '<p class="subtitle">No requests found.</p>';
-
-            requests.forEach(req => {
-                const card = document.createElement('div');
-                card.className = 'request-card layout-vertical';
-                card.innerHTML = `
-                <div class="req-card-content">
-                    <div class="req-details-grid">
-                        <p><strong>Request:</strong> ${req.letter_type}</p>
-                        <p><strong>From:</strong> ${req.from_date}</p>
-                        <p><strong>To:</strong> ${req.to_date}</p>
-                        <p><strong>Date:</strong> ${new Date(req.created_at).toLocaleDateString()}</p>
-                        <p><strong>Reason:</strong> ${req.reason}</p>
-                        <p><strong>Name:</strong> ${app.user.name}</p>
-                    </div>
-                    <div class="status-indicators">
-                        ${app.getStatusBadge('Tutor', req.tutor_status)}
-                        ${app.getStatusBadge('HOD', req.hod_status)}
-                        ${app.getStatusBadge('Principal', req.principal_status || 'Pending')} 
-                        ${app.getStatusBadge('Admin', req.admin_status || 'Pending')} 
-                    </div>
-                </div>
-                <div class="req-card-actions">
-                     ${(req.admin_status === 'Approved') ?
-                        `<button class="btn btn-sm btn-primary" onclick='app.viewLetter(${JSON.stringify(req).replace(/'/g, "&#39;")})'>View Letter</button>` :
-                        '<span class="badge status-pending">Status: Processing</span>'}
-                </div>
-            `;
-                container.appendChild(card);
-            });
-        } catch (e) {
-            console.error("[UI] Error loading student requests:", e);
-            container.innerHTML = `<p class="error">Failed to load requests.</p>`;
-        }
+    // --- Staff Sidebar Navigation ---
+    getRolePrefix: () => {
+        const role = (app.user.role || '').toLowerCase();
+        if (role === 'head of department') return 'hod';
+        return role;
     },
 
-    fetchStaffRequests: async () => {
-        const role = (app.user.role || '').toLowerCase();
-        const containerId = `${role}-request-list`;
-        const container = document.getElementById(containerId);
-        if (!container) return;
+    hideAllStaffSections: () => {
+        ['tutor', 'hod', 'principal', 'admin'].forEach(role => {
+            ['section-profile', 'section-stats', 'section-pending', 'section-history'].forEach(suffix => {
+                const el = document.getElementById(`${role}-${suffix}`);
+                if (el) el.classList.add('hidden');
+            });
+        });
+        // Deactivate all sidebar items
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    },
 
-        container.innerHTML = '<p class="loading">Fetching requests...</p>';
+    showStaffDashboard: (e) => {
+        console.log("[DEBUG] showStaffDashboard called");
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+        console.log(`[DEBUG] Role prefix: ${prefix}`);
+
+        // Show Profile, Stats, Pending (if exists logic handles it), History
+        // Actually, we usually show Profile + Stats + Pending + History in "Dashboard" view
+        // But for sidebar, we might want to split them? 
+        // Based on HTML structure: Dashboard = Profile + Stats + Pending + History
+
+        ['section-profile', 'section-stats', 'section-pending', 'section-history'].forEach(suffix => {
+            const el = document.getElementById(`${prefix}-${suffix}`);
+            if (el) el.classList.remove('hidden');
+        });
+
+        const nav = document.getElementById('nav-dashboard');
+        if (nav) nav.classList.add('active');
+    },
+
+    showStaffRequests: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+
+        // Show Pending List Only
+        const el = document.getElementById(`${prefix}-${app.user.role === 'admin' ? 'section-pending' : 'section-pending'}`);
+        // Note: Admin logic matches others now
+        if (el) el.classList.remove('hidden');
+
+        const nav = document.getElementById('nav-requests');
+        if (nav) nav.classList.add('active');
+    },
+
+    showStaffHistory: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+
+        const el = document.getElementById(`${prefix}-section-history`);
+        if (el) el.classList.remove('hidden');
+
+        const nav = document.getElementById('nav-history');
+        if (nav) nav.classList.add('active');
+    },
+
+    showStaffProfile: (e) => {
+        if (e) e.preventDefault();
+        app.hideAllStaffSections();
+        const prefix = app.getRolePrefix();
+
+        const el = document.getElementById(`${prefix}-section-profile`);
+        if (el) el.classList.remove('hidden');
+
+        const nav = document.getElementById('nav-profile');
+        if (nav) nav.classList.add('active');
+    },
+
+    fetchStudentRequests: async () => {
+        const activeContainer = document.getElementById('student-active-list');
+        const historyContainer = document.getElementById('student-history-list');
+
+        if (!activeContainer || !historyContainer) return;
+
+        activeContainer.innerHTML = '<p class="loading">Loading requests...</p>';
+        historyContainer.innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading history...</td></tr>';
 
         try {
             const res = await app.safeFetch('/api/requests');
             const requests = await res.json();
 
-            container.innerHTML = requests.length ? '' : '<p class="subtitle">No requests pending.</p>';
+            // Clear containers
+            activeContainer.innerHTML = '';
+            historyContainer.innerHTML = '';
 
-            requests.forEach(req => {
-                const card = document.createElement('div');
-                card.className = 'request-card layout-vertical';
-                card.innerHTML = `
+            const activeRequests = requests.filter(req => !app.isFullyApproved(req) && req.tutor_status !== 'Rejected' && req.hod_status !== 'Rejected' && req.principal_status !== 'Rejected' && req.admin_status !== 'Rejected');
+            const historyRequests = requests.filter(req => app.isFullyApproved(req) || req.tutor_status === 'Rejected' || req.hod_status === 'Rejected' || req.principal_status === 'Rejected' || req.admin_status === 'Rejected');
+
+            // Render Active Requests (Cards)
+            if (activeRequests.length === 0) {
+                activeContainer.innerHTML = '<p class="subtitle">No active requests.</p>';
+            } else {
+                activeRequests.forEach((req, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'request-card layout-vertical scroll-reveal visible'; // Add animation class
+                    card.style.animation = `fadeInUp 0.5s ease backwards`;
+                    card.style.animationDelay = `${index * 0.1}s`;
+                    card.innerHTML = `
                     <div class="req-card-content">
                         <div class="req-details-grid">
                             <p><strong>Request:</strong> ${req.letter_type}</p>
@@ -634,18 +1141,192 @@ const app = {
                             <p><strong>To:</strong> ${req.to_date}</p>
                             <p><strong>Date:</strong> ${new Date(req.created_at).toLocaleDateString()}</p>
                             <p><strong>Reason:</strong> ${req.reason}</p>
-                            <p><strong>Name:</strong> ${req.name || 'Student'}</p>
-                            <p><strong>Reg No:</strong> ${req.register_number || '-'}</p>
+                            <p><strong>Name:</strong> ${app.user.name}</p>
+                            ${req.tutor_comment ? `<p class="req-remarks"><strong>Tutor Remarks:</strong> ${req.tutor_comment}</p>` : ''}
+                            ${req.hod_comment ? `<p class="req-remarks"><strong>HOD Remarks:</strong> ${req.hod_comment}</p>` : ''}
+                            ${req.principal_comment ? `<p class="req-remarks"><strong>Principal Remarks:</strong> ${req.principal_comment}</p>` : ''}
+                            ${req.coe_comment ? `<p class="req-remarks"><strong>COE Remarks:</strong> ${req.coe_comment}</p>` : ''}
+                            ${req.warden_comment ? `<p class="req-remarks"><strong>Warden Remarks:</strong> ${req.warden_comment}</p>` : ''}
+                        </div>
+                        <div class="status-indicators">
+                            ${app.getStatusBadge('Tutor', req.tutor_status)}
+                            ${app.getStatusBadge('HOD', req.hod_status)}
+                            ${app.requiresCOEApproval(req.letter_type) ? app.getStatusBadge('COE', req.coe_status || 'Pending') : app.getStatusBadge('Principal', req.principal_status || 'Pending')} 
+                            ${app.requiresWardenApproval(req.letter_type) ? app.getStatusBadge('Warden', req.warden_status || 'Pending') : ''}
+                            ${app.requiresAdminApproval(req.letter_type) ? app.getStatusBadge('Admin', req.admin_status || 'Pending') : ''} 
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-sm btn-glass btn-view-letter-active" data-req='${JSON.stringify(req).replace(/'/g, "&#39;")}'>View Letter</button>
                         </div>
                     </div>
-                    <div class="req-card-actions">
-                        <button class="btn btn-sm btn-primary" onclick='app.openStaffActionModal(${JSON.stringify(req).replace(/'/g, "&#39;")})'>View Details & Action</button>
-                    </div>
                 `;
-                container.appendChild(card);
+                    // Add event listener for View Letter button
+                    card.querySelector('.btn-view-letter-active').addEventListener('click', function() {
+                        const reqData = JSON.parse(this.dataset.req.replace(/&#39;/g, "'"));
+                        app.viewLetter(reqData);
+                    });
+                    activeContainer.appendChild(card);
+                });
+            }
+
+            // Render History Requests (Table)
+            if (historyRequests.length === 0) {
+                historyContainer.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No history records found.</td></tr>';
+            } else {
+                historyRequests.forEach((req, index) => {
+                    const tr = document.createElement('tr');
+                    tr.style.animation = `fadeInUp 0.5s ease backwards`;
+                    tr.style.animationDelay = `${index * 0.05}s`;
+
+                    // Determine Overall Status
+                    let finalStatus = '<span class="badge status-pending">Processing</span>';
+                    if (app.isFullyApproved(req)) finalStatus = '<span class="badge status-approved">Approved</span>';
+                    else if (req.tutor_status === 'Rejected' || req.hod_status === 'Rejected' || req.principal_status === 'Rejected' || req.admin_status === 'Rejected') {
+                        finalStatus = '<span class="badge status-rejected">Rejected</span>';
+                    }
+
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${req.letter_type}</td>
+                        <td>${new Date(req.created_at).toLocaleDateString()}</td>
+                        <td>${req.reason || '-'}</td>
+                        <td>${finalStatus}</td>
+                        <td>
+                             <button class="btn btn-sm btn-glass" onclick='app.viewLetter(${JSON.stringify(req).replace(/'/g, "&#39;")})'>View Letter</button>
+                        </td>
+                    `;
+                    historyContainer.appendChild(tr);
+                });
+            }
+
+        } catch (e) {
+            console.error(e);
+            activeContainer.innerHTML = `<p class="error">Error loading requests.</p>`;
+            historyContainer.innerHTML = `<tr><td colspan="6" class="error">Error loading history.</td></tr>`;
+        }
+    },
+    fetchStaffRequests: async () => {
+        const role = (app.user.role || '').toLowerCase();
+        const containerId = `${role}-request-list`;
+        const container = document.getElementById(containerId);
+
+        if (!container) {
+            console.error(`[DEBUG] Container ${containerId} not found!`);
+            return;
+        }
+
+        container.innerHTML = '<tr><td colspan="7" style="text-align:center;">Fetching requests...</td></tr>';
+
+        try {
+            const res = await app.safeFetch('/api/requests');
+            let requests = await res.json();
+
+            // Filter requests based on role (show pending for that approver)
+            if (role === 'tutor') {
+                requests = requests.filter(r => r.tutor_status === 'Pending');
+            } else if (role === 'hod') {
+                requests = requests.filter(r => r.tutor_status === 'Approved' && r.hod_status === 'Pending');
+            } else if (role === 'principal') {
+                requests = requests.filter(r => r.hod_status === 'Approved' && r.principal_status === 'Pending');
+            } else if (role === 'admin') {
+                requests = requests.filter(r => r.principal_status === 'Approved' && r.admin_status === 'Pending');
+            }
+
+            // Update stats for staff dashboard
+            app.updateStaffStats(role, requests.length);
+
+            container.innerHTML = requests.length ? '' : '<tr><td colspan="7" style="text-align:center; padding: 20px;">No requests pending.</td></tr>';
+
+            requests.forEach((req, index) => {
+                const tr = document.createElement('tr');
+                tr.style.animation = `fadeInUp 0.5s ease backwards`;
+                tr.style.animationDelay = `${index * 0.05}s`;
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${req.name || 'Student'}</td>
+                    <td>${req.register_number || '-'}</td>
+                    <td>${req.subject || 'N/A'}</td>
+                    <td>${req.reason || 'N/A'}</td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-sm btn-primary btn-approve" data-req-id="${req.id}">Approve</button>
+                            <button class="btn btn-sm btn-secondary btn-reject" data-req='${JSON.stringify(req).replace(/'/g, "&#39;")}' style="border-color: var(--accent); color: var(--accent);">Reject</button>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-glass btn-view-letter" data-req='${JSON.stringify(req).replace(/'/g, "&#39;")}'>View Letter</button>
+                    </td>
+                `;
+
+                // Add event listeners
+                const approveBtn = tr.querySelector('.btn-approve');
+                const rejectBtn = tr.querySelector('.btn-reject');
+                const viewBtn = tr.querySelector('.btn-view-letter');
+
+                approveBtn.addEventListener('click', () => {
+                    app.updateStatus(req.id, 'approve', 'Approved via Dashboard');
+                });
+
+                rejectBtn.addEventListener('click', () => {
+                    app.openStaffActionModal(req);
+                });
+
+                viewBtn.addEventListener('click', () => {
+                    app.viewLetter(req);
+                });
+
+                container.appendChild(tr);
             });
+
+            // Fetch History as well
+            if (role) app.fetchStaffHistory(role);
+
         } catch (e) {
             container.innerHTML = `<p class="error">Error loading requests.</p>`;
+        }
+    },
+
+    fetchStaffHistory: async (role) => {
+        const containerId = `${role}-history-list`;
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        container.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading history...</td></tr>';
+
+        try {
+            // Use type=history to get processed requests
+            const res = await app.safeFetch('/api/requests?type=history');
+            let requests = await res.json();
+
+            container.innerHTML = requests.length ? '' : '<tr><td colspan="7" style="text-align:center; padding: 20px;">No history records found.</td></tr>';
+
+            requests.forEach((req, index) => {
+                const tr = document.createElement('tr');
+
+                // Determine Status Badge based on role
+                let statusBadge = '';
+                if (role === 'tutor') statusBadge = app.getStatusBadge('Tutor', req.tutor_status);
+                else if (role === 'hod') statusBadge = app.getStatusBadge('HOD', req.hod_status);
+                else if (role === 'principal') statusBadge = app.getStatusBadge('Principal', req.principal_status);
+                else if (role === 'admin') statusBadge = app.getStatusBadge('Admin', req.admin_status);
+                else if (role === 'coe') statusBadge = app.getStatusBadge('COE', req.coe_status);
+                else if (role === 'warden') statusBadge = app.getStatusBadge('Warden', req.warden_status);
+
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${req.name || 'Student'}</td>
+                    <td>${req.register_number || '-'}</td>
+                    <td>${req.subject || 'N/A'}</td>
+                    <td>${req.reason || 'N/A'}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="btn btn-sm btn-glass" onclick='app.viewLetter(${JSON.stringify(req).replace(/'/g, "&#39;")})'>View Letter</button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        } catch (e) {
+            container.innerHTML = `<tr><td colspan="7" class="error">Error loading history.</td></tr>`;
         }
     },
 
@@ -693,7 +1374,12 @@ const app = {
         };
 
         rejectBtn.onclick = () => {
-            const comment = document.getElementById('staff-comment-box').value;
+            const comment = document.getElementById('staff-comment-box').value.trim();
+            if (!comment) {
+                alert("Please provide remarks for rejection.");
+                document.getElementById('staff-comment-box').focus();
+                return;
+            }
             app.updateStatus(req.id, 'reject', comment);
             modal.classList.add('hidden');
         };
@@ -745,8 +1431,9 @@ const app = {
         const standardFrom = `
             ${bold('From')}<br>
             ${user.name}<br>
-            ${user.register_number} / ${user.department}<br>
-            College Name
+            Register No: ${user.register_number}<br>
+            ${user.department}<br>
+            PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
         `;
 
         // Default to standard from, override if needed (e.g. Hostel)
@@ -754,56 +1441,44 @@ const app = {
 
         switch (req.letter_type) {
             case 'Hostel Vacating Letter': // 1. Hostel Vacating
-                fromAddress = `
-                    ${bold('From')}<br>
-                    ${user.name}<br>
-                    ${user.register_number} / ${user.department}<br>
-                    Room No: [Room No], [Hostel Name]<br>
-                    College Name
-                `;
                 toAddress = `
                     ${bold('To')}<br>
                     The Hostel Warden<br>
-                    [Hostel Name]<br>
-                    College Name
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for Hostel Vacating`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} studying in ${bold(user.department)} and staying in Room No [Room No] of [Hostel Name] Hostel. I request permission to vacate the hostel on ${bold(req.from_date)} as I have ${bold(req.reason)}.
+                    I hereby request permission to vacate the hostel on ${bold(req.from_date)} due to ${bold(req.reason)}.
                     <br><br>
-                    I will clear all hostel dues and return the hostel property before leaving. Kindly grant me permission to vacate.
+                    I have cleared all hostel dues and returned the hostel properties issued to me. Kindly grant permission for the same.
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours sincerely,
-                    <br><br>
-                    ${user.name}<br>
-                    ${user.register_number}
+                    Yours sincerely,<br>
+                    ${user.name}
                 `;
                 break;
 
             case 'ID Card Request Letter': // 2. ID Card Request
                 toAddress = `
                     ${bold('To')}<br>
-                    The Principal<br>
-                    College Name
+                    The Head of the Department<br>
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for Issue of ID Card`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I request you to issue my college ID card as I have ${bold(req.reason)}.
+                    I kindly request you to issue me a new ID card due to ${bold(req.reason)}.
                     <br><br>
-                    Kindly do the needful.
+                    I assure that I will take proper care of the ID card hereafter.
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours sincerely,
-                    <br>
-                    ${user.name}<br>
-                    ${user.register_number}
+                    Yours sincerely,<br>
+                    ${user.name}
                 `;
                 break;
 
@@ -811,45 +1486,38 @@ const app = {
                 toAddress = `
                     ${bold('To')}<br>
                     The Principal<br>
-                    College Name
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for Permission to Pay Fees Later`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I request permission to pay my semester fees after ${bold(req.to_date)} / in installments due to ${bold(req.reason)}.
+                    I request permission to pay my college fees due to ${bold(req.reason)}. I kindly request you to grant approval for the same.
                     <br><br>
-                    I assure you that I will pay the fees within the permitted time. Kindly consider my request.
+                    Thanking you.
                     <br><br>
-                    Yours sincerely,
-                    <br>
-                    ${user.name}<br>
-                    ${user.register_number}
+                    Yours sincerely,<br>
+                    ${user.name}
                 `;
                 break;
 
             case 'Certificate Request Letter': // 4. Certificate Request
                 toAddress = `
                     ${bold('To')}<br>
-                    The Principal<br>
-                    College Name
+                    The Office Superintendent<br>
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for Certificate`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I request you to issue me a ${bold(req.reason)}. My details are:
-                    <br>
-                    Name: ${user.name}<br>
-                    Reg No: ${user.register_number}<br>
-                    Department: ${user.department}
+                    I kindly request you to issue the ${bold(req.reason)} due to ${bold(req.reason)}.
                     <br><br>
-                    This certificate is required for the specified purpose. Kindly issue it.
+                    I have completed all required formalities.
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours sincerely,
-                    <br>
+                    Yours sincerely,<br>
                     ${user.name}
                 `;
                 break;
@@ -858,18 +1526,19 @@ const app = {
                 toAddress = `
                     ${bold('To')}<br>
                     The Controller of Examinations<br>
-                    College Name
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request Regarding Examination`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I request permission regarding the examination issue: ${bold(req.reason)} held on ${bold(req.from_date)}.
+                    I request you to kindly consider my request regarding examination matters due to ${bold(req.reason)}.
                     <br><br>
-                    Kindly consider my request and do the needful.
+                    Kindly do the needful.
                     <br><br>
-                    Yours sincerely,
-                    <br>
+                    Thanking you.
+                    <br><br>
+                    Yours sincerely,<br>
                     ${user.name}
                 `;
                 break;
@@ -877,42 +1546,20 @@ const app = {
             case 'Scholarship Letter': // 6. Scholarship
                 toAddress = `
                     ${bold('To')}<br>
-                    The Principal<br>
-                    College Name
+                    The Scholarship In-Charge<br>
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for Scholarship`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I request you to grant me scholarship as ${bold(req.reason)}. I am studying ${bold(user.department)} and my academic performance is satisfactory.
+                    I request you to kindly process my scholarship application due to ${bold(req.reason)}.
                     <br><br>
-                    Kindly consider my request.
+                    All necessary documents have been submitted.
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours sincerely,
-                    <br>
-                    ${user.name}
-                `;
-                break;
-
-            case 'Attendance Condonation Letter': // 7. Attendance Condonation
-                toAddress = `
-                    ${bold('To')}<br>
-                    The HOD<br>
-                    ${user.department}<br>
-                    College Name
-                `;
-                subject = req.subject || `Request for Attendance Condonation`;
-                bodyContent = `
-                    Respected Sir/Madam,
-                    <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. My attendance percentage is low due to ${bold(req.reason)}. I kindly request you to condone my attendance shortage and permit me to appear for examinations from ${bold(req.from_date)} to ${bold(req.to_date)}.
-                    <br><br>
-                    I assure regular attendance hereafter.
-                    <br><br>
-                    Yours sincerely,
-                    <br>
+                    Yours sincerely,<br>
                     ${user.name}
                 `;
                 break;
@@ -920,24 +1567,21 @@ const app = {
             case 'Leave Letter': // 8. Leave Letter
                 toAddress = `
                     ${bold('To')}<br>
-                    The Class Advisor / HOD<br>
-                    ${user.department}<br>
-                    College Name
+                    The Class Tutor<br>
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for leave on ${dateRange}`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I respectfully request permission to grant me leave on ${bold(dateRange)} due to ${bold(req.reason)}.
+                    I request permission to take leave from ${bold(req.from_date)} to ${bold(req.to_date)} due to ${bold(req.reason)}.
                     <br><br>
-                    I assure you that I will complete all the missed work after returning. Kindly grant me permission for the same.
+                    Kindly grant permission.
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours sincerely,
-                    <br>
-                    ${user.name}<br>
-                    ${user.register_number}
+                    Yours sincerely,<br>
+                    ${user.name}
                 `;
                 break;
 
@@ -945,23 +1589,54 @@ const app = {
                 toAddress = `
                     ${bold('To')}<br>
                     The Head of the Department<br>
-                    ${user.department}<br>
-                    College Name
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for OD on ${dateRange}`;
+                
+                // Parse team members if available
+                let teamMembersHtml = '';
+                if (req.team_members) {
+                    try {
+                        const members = typeof req.team_members === 'string' ? JSON.parse(req.team_members) : req.team_members;
+                        if (members && members.length > 0) {
+                            teamMembersHtml = `
+                                <br><br>
+                                ${bold('Team Members:')}
+                                <table style="margin-top: 8px; border-collapse: collapse; width: 100%;">
+                                    <tr style="background: #f3f4f6;">
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">S.No</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Name</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Register Number</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Department</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Year</th>
+                                    </tr>
+                                    ${members.map((m, i) => `
+                                        <tr>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${i + 1}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.name || '--'}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.register_number || '--'}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.department || '--'}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.year || '--'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </table>
+                            `;
+                        }
+                    } catch (e) { console.error('Error parsing team members:', e); }
+                }
+
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I would like to inform you that I am participating in ${bold(req.reason)} conducted on ${bold(dateRange)}.
+                    I request On Duty permission from ${bold(req.from_date)} to ${bold(req.to_date)} due to ${bold(req.reason)}.
+                    ${teamMembersHtml}
                     <br><br>
-                    Hence, I kindly request you to grant me On Duty (OD) for the above-mentioned date. I assure you that I will make up for the missed classes.
+                    Kindly grant permission.
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours obediently,
-                    <br>
-                    ${user.name}<br>
-                    ${user.register_number}
+                    Yours sincerely,<br>
+                    ${user.name}
                 `;
                 break;
 
@@ -969,118 +1644,242 @@ const app = {
                 toAddress = `
                     ${bold('To')}<br>
                     The Principal<br>
-                    College Name
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for Bonafide Certificate`;
+                
+                // Parse team members if available for Bonafide
+                let bonafideTeamMembersHtml = '';
+                if (req.team_members) {
+                    try {
+                        const members = typeof req.team_members === 'string' ? JSON.parse(req.team_members) : req.team_members;
+                        if (members && members.length > 0) {
+                            bonafideTeamMembersHtml = `
+                                <br><br>
+                                ${bold('Team Members:')}
+                                <table style="margin-top: 8px; border-collapse: collapse; width: 100%;">
+                                    <tr style="background: #f3f4f6;">
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">S.No</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Name</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Register Number</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Department</th>
+                                        <th style="border: 1px solid #ddd; padding: 6px 10px; text-align: left;">Year</th>
+                                    </tr>
+                                    ${members.map((m, i) => `
+                                        <tr>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${i + 1}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.name || '--'}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.register_number || '--'}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.department || '--'}</td>
+                                            <td style="border: 1px solid #ddd; padding: 6px 10px;">${m.year || '--'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </table>
+                            `;
+                        }
+                    } catch (e) { console.error('Error parsing team members:', e); }
+                }
+                
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} student of ${bold(user.department)} bearing Register Number ${bold(user.register_number)}. I kindly request you to issue me a Bonafide Certificate for the purpose of ${bold(req.reason)}.
-                    <br><br>
-                    I shall be very grateful to you for your support.
+                    I kindly request you to issue a Bonafide Certificate due to ${bold(req.reason)}.
+                    ${bonafideTeamMembersHtml}
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours sincerely,
-                    <br>
-                    ${user.name}<br>
-                    ${user.register_number}
+                    Yours sincerely,<br>
+                    ${user.name}
                 `;
                 break;
 
             case 'Hostel Outpass Letter': // 11. Hostel Outpass
-                fromAddress = `
-                    ${bold('From')}<br>
-                    ${user.name}<br>
-                    ${user.register_number}<br>
-                    ${user.department}<br>
-                    Room No: [Room No], [Hostel Name]
-                `;
                 toAddress = `
                     ${bold('To')}<br>
                     The Hostel Warden<br>
-                    [Hostel Name]<br>
-                    College Name
+                    PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)
                 `;
                 subject = req.subject || `Request for Hostel Outpass`;
                 bodyContent = `
                     Respected Sir/Madam,
                     <br><br>
-                    I am ${bold(user.name)} bearing Register Number ${bold(user.register_number)}. I respectfully request permission to leave the hostel on ${bold(req.from_date)} for ${bold(req.reason)}. I will return to the hostel on ${bold(req.to_date)}.
+                    I request permission to go out of the hostel from ${bold(req.from_date)} to ${bold(req.to_date)} due to ${bold(req.reason)}.
                     <br><br>
-                    I assure you that I will follow all hostel rules and regulations.
-                    <br><br>
-                    Kindly grant me permission.
+                    I assure that I will return within the permitted time.
                     <br><br>
                     Thanking you.
                     <br><br>
-                    Yours obediently,
-                    <br>
-                    ${user.name}<br>
-                    ${user.register_number}
+                    Yours sincerely,<br>
+                    ${user.name}
                 `;
                 break;
 
             default:
-                toAddress = `${bold('To')}<br>The Principal<br>College Name`;
+                toAddress = `${bold('To')}<br>The Principal<br>PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)`;
                 subject = `${req.letter_type} Request`;
-                bodyContent = `Respected Sir/Madam,<br><br>Requesting permission for ${req.letter_type}.<br>Reason: ${req.reason}`;
+                bodyContent = `Respected Sir/Madam,<br><br>Requesting permission for ${req.letter_type}.<br>Reason: ${bold(req.reason)}`;
         }
 
+        const needsAdmin = app.requiresAdminApproval(req.letter_type);
+        const needsCOE = app.requiresCOEApproval(req.letter_type);
+        const needsWarden = app.requiresWardenApproval(req.letter_type);
+        const isApproved = app.isFullyApproved(req);
+        
+        // Determine grid columns based on letter type
+        let gridCols = 'repeat(3, 1fr)'; // Default: Tutor, HOD, Principal
+        if (needsAdmin) gridCols = 'repeat(4, 1fr)'; // Tutor, HOD, Principal, Admin
+        if (needsWarden) gridCols = 'repeat(4, 1fr)'; // Tutor, HOD, Principal, Warden
+        // COE letters use 3 columns: Tutor, HOD, COE
+
         const fullLetter = `
-            <div style="${containerStyle}">
+            <div style="${containerStyle} position: relative;">
+                ${isApproved ? `
+                <div style="position: absolute; top: 20px; right: 20px; text-align: center;">
+                    <div id="qrcode-container" style="display: inline-block;"></div>
+                    <p style="font-size: 0.6rem; margin-top: 2px; font-family: sans-serif; color: #555;">Scan to Verify</p>
+                </div>
+                ` : ''}
+
                 <div style="margin-bottom: 2rem;">${fromAddress}</div>
                 <div style="margin-bottom: 2rem;">${toAddress}</div>
                 <div style="margin-bottom: 1rem;">${bold('Date:')} ${today}</div>
                 <div style="margin-bottom: 2rem;">${bold('Subject:')} ${subject}</div>
                 ${bodyContent}
                 
-                <div style="margin-top: 4rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
-                    <!-- Tutor Stamp -->
+                <div style="margin-top: 4rem; display: grid; grid-template-columns: ${gridCols}; gap: 1rem;">
+                    <!-- Tutor -->
                     <div style="text-align: center;">
-                        <div class="digital-stamp" style="${req.tutor_status !== 'Approved' ? 'opacity: 0.1; filter: grayscale(1);' : ''}">
-                            <div class="stamp-tick">✔</div>
-                            <div>Tutor</div>
-                            <div style="font-size: 0.5rem;">Verified</div>
+                        <div style="font-weight: bold; color: ${req.tutor_status === 'Approved' ? '#16a34a' : '#9ca3af'};">
+                            ${req.tutor_status === 'Approved' ? '✓ Approved' : 'Pending'}
                         </div>
-                        <small style="display:block; margin-top:5px;">Class Advisor</small>
+                        <small style="display:block; margin-top:5px;">Class Tutor</small>
                     </div>
 
-                    <!-- HOD Stamp -->
+                    <!-- HOD -->
                     <div style="text-align: center;">
-                        <div class="digital-stamp" style="${req.hod_status !== 'Approved' ? 'opacity: 0.1; filter: grayscale(1);' : ''}">
-                            <div class="stamp-tick">✔</div>
-                            <div>HOD</div>
-                            <div style="font-size: 0.5rem;">Verified</div>
+                        <div style="font-weight: bold; color: ${req.hod_status === 'Approved' ? '#16a34a' : '#9ca3af'};">
+                            ${req.hod_status === 'Approved' ? '✓ Approved' : 'Pending'}
                         </div>
-                        <small style="display:block; margin-top:5px;">Dept Head</small>
+                        <small style="display:block; margin-top:5px;">HOD</small>
                     </div>
 
-                    <!-- Principal Stamp -->
+                    ${needsCOE ? `
+                    <!-- COE (for exam-related letters) -->
                     <div style="text-align: center;">
-                        <div class="digital-stamp" style="${req.principal_status !== 'Approved' ? 'opacity: 0.1; filter: grayscale(1);' : ''}">
-                            <div class="stamp-tick">✔</div>
-                            <div>Principal</div>
-                            <div style="font-size: 0.5rem;">Verified</div>
+                        <div style="font-weight: bold; color: ${req.coe_status === 'Approved' ? '#16a34a' : '#9ca3af'};">
+                            ${req.coe_status === 'Approved' ? '✓ Approved' : 'Pending'}
                         </div>
-                        <small style="display:block; margin-top:5px;">Authority</small>
+                        <small style="display:block; margin-top:5px;">COE</small>
                     </div>
+                    ` : `
+                    <!-- Principal -->
+                    <div style="text-align: center;">
+                        <div style="font-weight: bold; color: ${req.principal_status === 'Approved' ? '#16a34a' : '#9ca3af'};">
+                            ${req.principal_status === 'Approved' ? '✓ Approved' : 'Pending'}
+                        </div>
+                        <small style="display:block; margin-top:5px;">Principal</small>
+                    </div>
+                    `}
 
-                    <!-- Admin Stamp -->
+                    ${needsAdmin ? `
+                    <!-- Admin (only for Fees Permission / Hostel Vacating) -->
                     <div style="text-align: center;">
-                        <div class="digital-stamp" style="${req.admin_status !== 'Approved' ? 'opacity: 0.1; filter: grayscale(1);' : 'border-color: #b45309; color: #b45309; background: rgba(180, 83, 9, 0.05);'}">
-                            <div class="stamp-tick">✔</div>
-                            <div>Admin</div>
-                            <div style="font-size: 0.5rem;">Final Seal</div>
+                        <div style="font-weight: bold; color: ${req.admin_status === 'Approved' ? '#16a34a' : '#9ca3af'};">
+                            ${req.admin_status === 'Approved' ? '✓ Approved' : 'Pending'}
                         </div>
-                        <small style="display:block; margin-top:5px;">Office Seal</small>
+                        <small style="display:block; margin-top:5px;">Admin</small>
                     </div>
+                    ` : ''}
+
+                    ${needsWarden ? `
+                    <!-- Warden (for Hostel Outpass letters) -->
+                    <div style="text-align: center;">
+                        <div style="font-weight: bold; color: ${req.warden_status === 'Approved' ? '#16a34a' : '#9ca3af'};">
+                            ${req.warden_status === 'Approved' ? '✓ Approved' : 'Pending'}
+                        </div>
+                        <small style="display:block; margin-top:5px;">Warden</small>
+                    </div>
+                    ` : ''}
                 </div>
             </div>
         `;
 
-        document.getElementById('letter-text').innerHTML = fullLetter;
-        document.getElementById('letter-modal').classList.remove('hidden');
+        // Determine which dashboard is active and use the corresponding inline preview
+        const dashboards = [
+            { id: 'dashboard-student', contentId: 'inline-letter-content', previewId: 'inline-letter-preview' },
+            { id: 'dashboard-tutor', contentId: 'tutor-letter-content', previewId: 'tutor-letter-preview' },
+            { id: 'dashboard-hod', contentId: 'hod-letter-content', previewId: 'hod-letter-preview' },
+            { id: 'dashboard-principal', contentId: 'principal-letter-content', previewId: 'principal-letter-preview' },
+            { id: 'dashboard-admin', contentId: 'admin-letter-content', previewId: 'admin-letter-preview' },
+            { id: 'dashboard-coe', contentId: 'coe-letter-content', previewId: 'coe-letter-preview' },
+            { id: 'dashboard-warden', contentId: 'warden-letter-content', previewId: 'warden-letter-preview' }
+        ];
+
+        let previewShown = false;
+        for (const dash of dashboards) {
+            const dashboard = document.getElementById(dash.id);
+            if (dashboard && !dashboard.classList.contains('hidden')) {
+                const content = document.getElementById(dash.contentId);
+                const preview = document.getElementById(dash.previewId);
+                if (content && preview) {
+                    // Hide all other letter previews first
+                    dashboards.forEach(d => {
+                        const p = document.getElementById(d.previewId);
+                        if (p && d.previewId !== dash.previewId) p.classList.add('hidden');
+                    });
+                    content.innerHTML = fullLetter;
+                    preview.classList.remove('hidden');
+                    preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    previewShown = true;
+                    break;
+                }
+            }
+        }
+
+        // Fallback to modal if no inline preview found
+        if (!previewShown) {
+            const modalContent = document.getElementById('letter-text');
+            const modal = document.getElementById('letter-modal');
+            if (modalContent && modal) {
+                modalContent.innerHTML = fullLetter;
+                modal.classList.remove('hidden');
+            }
+        }
+
+        // Generate QR Code if Fully Approved
+        if (app.isFullyApproved(req)) {
+            // Use network IP for QR code so phones can scan it
+            let baseUrl = window.location.origin;
+            // Replace localhost with network IP for phone scanning
+            if (baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) {
+                baseUrl = 'http://192.168.0.195:3000';
+            }
+            const verifyUrl = `${baseUrl}/verify.html?id=${req.id}`;
+
+            setTimeout(() => {
+                const qrContainer = document.getElementById('qrcode-container');
+                if (qrContainer) {
+                    qrContainer.innerHTML = ''; // Clear previous
+                    new QRCode(qrContainer, {
+                        text: verifyUrl,
+                        width: 90,
+                        height: 90,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+
+                    // Add visible link for convenience
+                    const linkPara = document.createElement('p');
+                    linkPara.style.fontSize = '0.5rem';
+                    linkPara.style.marginTop = '4px';
+                    linkPara.style.color = '#888';
+                    linkPara.style.wordBreak = 'break-all';
+                    linkPara.innerHTML = `<a href="${verifyUrl}" target="_blank" style="color: inherit; text-decoration: none;">${verifyUrl}</a>`;
+                    qrContainer.parentElement.appendChild(linkPara);
+                }
+            }, 150);
+        }
     },
 
     getStatusBadge: (role, status) => {
@@ -1091,9 +1890,21 @@ const app = {
     },
 
     showView: (viewId) => {
-        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        // Force hide all
+        document.querySelectorAll('.view-section').forEach(el => {
+            el.classList.add('hidden');
+            el.style.display = 'none'; // Double assurance
+        });
+
         const targetView = document.getElementById(viewId);
-        if (targetView) targetView.classList.remove('hidden');
+        if (targetView) {
+            targetView.classList.remove('hidden');
+            targetView.style.display = 'block'; // Force display
+            console.log(`[DEBUG] Showing view: ${viewId}`);
+        } else {
+            console.error(`[DEBUG] View not found: ${viewId}`);
+            //  alert(`Error: View ${viewId} not found in HTML`);
+        }
 
         // Toggle background for login/register
         if (viewId === 'auth-section') {
@@ -1101,6 +1912,7 @@ const app = {
         } else {
             document.body.classList.remove('login-mode');
         }
+        console.log(`[DEBUG] showView finished for ${viewId}`);
     },
 
     showToast: (msg, type = 'info') => {
@@ -1124,4 +1936,3 @@ window.onload = app.init;
 
 // Make functions globally accessible for inline onclick handlers
 window.togglePasswordVisibility = app.togglePasswordVisibility;
-window.app = app;

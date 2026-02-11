@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Letter Verification - Paavai Engineering College</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .verify-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .verified-badge {
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+            padding: 10px;
+            background: #ecfdf5;
+            border-radius: 8px;
+        }
+
+        .pending-badge {
+            color: #f59e0b;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+            padding: 10px;
+            background: #fffbeb;
+            border-radius: 8px;
+        }
+
+        .error-badge {
+            color: #ef4444;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+            padding: 10px;
+            background: #fef2f2;
+            border-radius: 8px;
+        }
+
+        #letter-content {
+            text-align: left;
+            border: 1px solid #ddd;
+            padding: 30px;
+            border-radius: 8px;
+            background: #fff;
+            margin-top: 20px;
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.8;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .approval-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .approval-item {
+            padding: 10px;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        .approval-status {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .approved {
+            color: #16a34a;
+        }
+
+        .pending {
+            color: #9ca3af;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .verify-container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .verified-badge, .pending-badge {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="verify-container">
+        <!-- Logo -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px;">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Paavai_Engineering_College_Logo.jpg"
+                alt="Logo" style="width: 80px; height: 80px; object-fit: contain;">
+            <div style="text-align: center;">
+                <h2 style="margin: 0; color: #1e3a8a; font-size: 1.5rem;">PAAVAI ENGINEERING COLLEGE</h2>
+                <p style="margin: 0; font-size: 0.9rem; color: #666;">(Autonomous)</p>
+            </div>
+        </div>
+
+        <div id="status-display" class="loading">⏳ Verifying letter...</div>
+        <div id="letter-content" class="hidden"></div>
+    </div>
+
+    <script>
+        async function verifyLetter() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            const statusDiv = document.getElementById('status-display');
+            const contentDiv = document.getElementById('letter-content');
+
+            if (!id) {
+                statusDiv.className = 'error-badge';
+                statusDiv.innerHTML = '❌ Invalid Link - No Request ID found';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/requests/public/${id}`);
+                
+                if (!res.ok) {
+                    const data = await res.json();
+                    statusDiv.className = 'error-badge';
+                    statusDiv.innerHTML = `❌ ${data.error || 'Request not found'}`;
+                    return;
+                }
+
+                const data = await res.json();
+                const bold = (text) => `<strong>${text}</strong>`;
+
+                // Letter types that require admin approval
+                const ADMIN_REQUIRED_LETTERS = ['Fees Permission', 'Hostel Vacating'];
+                const requiresAdmin = ADMIN_REQUIRED_LETTERS.some(type => 
+                    data.letter_type && data.letter_type.toLowerCase().includes(type.toLowerCase())
+                );
+                
+                // Letter types that require COE approval (exam related)
+                const COE_REQUIRED_LETTERS = ['Exam', 'Hall Ticket', 'Revaluation', 'Supplementary', 'Arrear'];
+                const requiresCOE = COE_REQUIRED_LETTERS.some(type => 
+                    data.letter_type && data.letter_type.toLowerCase().includes(type.toLowerCase())
+                );
+
+                // Letter types that require Warden approval (hostel outpass)
+                const WARDEN_REQUIRED_LETTERS = ['Hostel Outpass', 'Outpass'];
+                const requiresWarden = WARDEN_REQUIRED_LETTERS.some(type => 
+                    data.letter_type && data.letter_type.toLowerCase().includes(type.toLowerCase())
+                );
+
+                // Determine verification status based on letter type
+                let isFullyApproved = false;
+                if (requiresCOE) {
+                    isFullyApproved = data.coe_status === 'Approved';
+                } else if (requiresWarden) {
+                    isFullyApproved = data.warden_status === 'Approved';
+                } else if (requiresAdmin) {
+                    isFullyApproved = data.admin_status === 'Approved';
+                } else {
+                    isFullyApproved = data.principal_status === 'Approved';
+                }
+                
+                if (isFullyApproved) {
+                    statusDiv.className = 'verified-badge';
+                    statusDiv.innerHTML = '✅ Verified Official Letter';
+                } else {
+                    statusDiv.className = 'pending-badge';
+                    statusDiv.innerHTML = '⚠️ Letter verification pending - Not fully approved';
+                }
+
+                // Build letter content based on type
+                const today = new Date(data.created_at).toLocaleDateString();
+                let fromAddress = `${bold('From')}<br>${data.name}<br>Register No: ${data.register_number}<br>${data.department}<br>PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)`;
+                let toAddress = '';
+                let subject = '';
+                let bodyContent = '';
+
+                switch (data.letter_type) {
+                    case 'On Duty (OD) Letter':
+                        toAddress = `${bold('To')}<br>The Head of the Department<br>PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)`;
+                        subject = `Regarding On-Duty`;
+                        bodyContent = `
+                            <p>Respected Sir/Madam,</p>
+                            <p>I request On Duty permission from ${bold(data.from_date || 'N/A')} to ${bold(data.to_date || 'N/A')} due to ${bold(data.reason)}.</p>
+                            <p>Kindly grant me permission.</p>
+                            <br>
+                            <p>Thanking You,</p>
+                            <p>Yours Obediently,</p>
+                            <p>${bold(data.name)}</p>
+                        `;
+                        break;
+
+                    case 'Bonafide Certificate':
+                        toAddress = `${bold('To')}<br>The Principal<br>PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)`;
+                        subject = `Request for Bonafide Certificate`;
+                        bodyContent = `
+                            <p>Respected Sir/Madam,</p>
+                            <p>I hereby request a Bonafide Certificate for the purpose of ${bold(data.reason)}.</p>
+                            <p>Kindly issue the certificate at the earliest.</p>
+                            <br>
+                            <p>Thanking You,</p>
+                            <p>Yours Obediently,</p>
+                            <p>${bold(data.name)}</p>
+                        `;
+                        break;
+
+                    case 'Leave Letter':
+                        toAddress = `${bold('To')}<br>The Head of the Department<br>PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)`;
+                        subject = `Application for Leave`;
+                        bodyContent = `
+                            <p>Respected Sir/Madam,</p>
+                            <p>I request leave from ${bold(data.from_date || 'N/A')} to ${bold(data.to_date || 'N/A')} due to ${bold(data.reason)}.</p>
+                            <p>Kindly grant me leave for the mentioned period.</p>
+                            <br>
+                            <p>Thanking You,</p>
+                            <p>Yours Obediently,</p>
+                            <p>${bold(data.name)}</p>
+                        `;
+                        break;
+
+                    default:
+                        toAddress = `${bold('To')}<br>The Principal<br>PAAVAI ENGINEERING COLLEGE (AUTONOMOUS)`;
+                        subject = `${data.letter_type || 'Request'}`;
+                        bodyContent = `
+                            <p>Respected Sir/Madam,</p>
+                            <p>${data.reason}</p>
+                            <br>
+                            <p>Thanking You,</p>
+                            <p>Yours Obediently,</p>
+                            <p>${bold(data.name)}</p>
+                        `;
+                }
+
+                // Build approval status grid
+                const getStatus = (status) => status === 'Approved' 
+                    ? '<span class="approval-status approved">✓ Approved</span>' 
+                    : '<span class="approval-status pending">Pending</span>';
+
+                const adminSection = requiresAdmin ? `
+                        <div class="approval-item">
+                            ${getStatus(data.admin_status)}
+                            <div style="margin-top: 5px; font-size: 0.85rem; color: #666;">Admin</div>
+                        </div>
+                    ` : '';
+                
+                // Third approver depends on letter type
+                let thirdApproverSection = '';
+                if (requiresCOE) {
+                    thirdApproverSection = `
+                        <div class="approval-item">
+                            ${getStatus(data.coe_status)}
+                            <div style="margin-top: 5px; font-size: 0.85rem; color: #666;">COE</div>
+                        </div>
+                    `;
+                } else {
+                    thirdApproverSection = `
+                        <div class="approval-item">
+                            ${getStatus(data.principal_status)}
+                            <div style="margin-top: 5px; font-size: 0.85rem; color: #666;">Principal</div>
+                        </div>
+                    `;
+                }
+                
+                // Warden section for outpass letters
+                const wardenSection = requiresWarden ? `
+                        <div class="approval-item">
+                            ${getStatus(data.warden_status)}
+                            <div style="margin-top: 5px; font-size: 0.85rem; color: #666;">Warden</div>
+                        </div>
+                    ` : '';
+                
+                // Determine number of columns
+                let gridCols = 3;
+                if (requiresAdmin) gridCols = 4;
+                if (requiresWarden) gridCols = 4;
+
+                const letterBody = `
+                    <div style="margin-bottom: 2rem;">${fromAddress}</div>
+                    <div style="margin-bottom: 2rem;">${toAddress}</div>
+                    <div style="margin-bottom: 1rem;">${bold('Date:')} ${today}</div>
+                    <div style="margin-bottom: 2rem;">${bold('Subject:')} ${subject}</div>
+                    ${bodyContent}
+                    
+                    <div class="approval-grid" style="grid-template-columns: repeat(${gridCols}, 1fr);">
+                        <div class="approval-item">
+                            ${getStatus(data.tutor_status)}
+                            <div style="margin-top: 5px; font-size: 0.85rem; color: #666;">Class Tutor</div>
+                        </div>
+                        <div class="approval-item">
+                            ${getStatus(data.hod_status)}
+                            <div style="margin-top: 5px; font-size: 0.85rem; color: #666;">HOD</div>
+                        </div>
+                        ${thirdApproverSection}
+                        ${wardenSection}
+                        ${adminSection}
+                    </div>
+                `;
+
+                contentDiv.innerHTML = letterBody;
+                contentDiv.classList.remove('hidden');
+
+            } catch (e) {
+                console.error(e);
+                statusDiv.className = 'error-badge';
+                statusDiv.innerHTML = '❌ Verification Failed - Server Error';
+            }
+        }
+
+        verifyLetter();
+    </script>
+</body>
+
+</html>

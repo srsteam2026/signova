@@ -460,9 +460,19 @@ body {
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 20px;
+}
+
+#student-section,
+#staff-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 900px;
 }
 
 /* Auth Pages */
@@ -540,15 +550,25 @@ button:hover {
     justify-content: space-between;
     align-items: center;
     background: var(--white);
-    padding: 15px 30px;
+    padding: 12px 30px;
     box-shadow: var(--shadow);
-    margin-bottom: 30px;
+    margin-bottom: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .header h1 {
     margin: 0;
     color: var(--primary-color);
-    font-size: 24px;
+    font-size: 20px;
 }
 
 .btn-logout {
@@ -558,9 +578,19 @@ button:hover {
 
 .dashboard-content {
     background: var(--white);
-    padding: 30px;
+    padding: 20px 25px;
     border-radius: 8px;
     box-shadow: var(--shadow);
+    margin-bottom: 0;
+}
+
+.dashboard-content:last-child {
+    margin-bottom: 0;
+}
+
+.dashboard-content h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
 }
 
 .welcome-msg {
@@ -572,12 +602,12 @@ button:hover {
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 20px;
+    margin-top: 10px;
 }
 
 th,
 td {
-    padding: 12px;
+    padding: 10px;
     text-align: left;
     border-bottom: 1px solid #ddd;
 }
@@ -629,12 +659,181 @@ th {
 /* Upload Section */
 .upload-section {
     border: 2px dashed #ddd;
-    padding: 40px;
+    padding: 20px;
     text-align: center;
-    margin-bottom: 30px;
+    margin-top: 0;
+    margin-bottom: 0;
     border-radius: 8px;
+}
+
+#student-section .upload-section form {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+#student-section .upload-section .form-group {
+    margin-bottom: 12px;
+}
+
+#student-section .upload-section button {
+    width: auto;
+    min-width: 180px;
 }
 
 .upload-section:hover {
     border-color: var(--primary-color);
+}
+
+/* View Details Styles */
+.btn-view-details {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-right: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-view-details:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.details-row {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+}
+
+.details-row td {
+    padding: 0 !important;
+}
+
+.details-content {
+    padding: 20px;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; max-height: 0; }
+    to { opacity: 1; max-height: 500px; }
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.team-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    padding: 18px;
+    color: white;
+}
+
+.team-section h4 {
+    margin: 0 0 12px 0;
+    font-size: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    padding-bottom: 8px;
+}
+
+.team-member {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+.team-member:last-child {
+    margin-bottom: 0;
+}
+
+.team-member .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.team-member .role {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+.team-member .department {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+.team-member .contact {
+    font-size: 0.7rem;
+    opacity: 0.7;
+    margin-top: 3px;
+}
+
+.attachments-section {
+    background: white;
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid #e0e0e0;
+}
+
+.attachments-section h4 {
+    margin: 0 0 12px 0;
+    font-size: 1rem;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+}
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.attachment-item:last-child {
+    margin-bottom: 0;
+}
+
+.attachment-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(45deg, #e74c3c, #c0392b);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    margin-right: 12px;
+}
+
+.attachment-info {
+    flex: 1;
+}
+
+.attachment-name {
+    font-weight: 500;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.attachment-meta {
+    font-size: 0.75rem;
+    color: #666;
+}
+
+.attachment-link {
+    background: var(--primary-color);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
 }
